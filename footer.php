@@ -6,6 +6,7 @@
  * inc/assets.php.
  */
 $kratos_snow = kratos_option( 'site_snow' ) && ( ! wp_is_mobile() || kratos_option( 'snow_xb2016_mobile' ) );
+kratos_block_part( 'before-footer' );
 ?>
 <footer>
 	<div id="footer">

@@ -50,6 +50,28 @@ These changes were verified on a local WordPress 7.2 / PHP 8.3 site.
 - **Block editor groundwork.** New `theme.json` (palette, gradients, font sizes, spacing, content widths), editor styles, and theme supports for wide alignment, responsive embeds, custom logo and HTML5 markup.
 - **Bilibili data** is fetched with `wp_safe_remote_get()` and cached in transients, so pages no longer wait on the Bilibili API on every request.
 
+### 3.0.0-dev: Stage 3 Block Editor Support
+
+The theme is now a **hybrid theme**: still built from PHP templates, but with first-class block editor support. The block editor is on by default (Theme Settings > Block Editor turns it off).
+
+| Old shortcode | Block editor replacement |
+| :--- | :--- |
+| `[success]`, `[info]`, `[danger]` | Group block, style **Notice: success / info / warning** (pattern "Notices") |
+| `[successbox]`, `[infobox]`, `[dangerbox]` | Group block, style **Panel: …**; the first heading is the title bar (pattern "Titled panel") |
+| `[title]` | Heading block, style **Section title** |
+| `[collapse]` | Details block, style **Collapsible panel** (pattern "Collapsible sections") |
+| `[ypbtn]` | Button block, style **Download** (pattern "Download buttons") |
+| `[hide]` | **Reply to View** block (`kratos/reply-gate`) |
+| `[striped]` | **Progress Bar** block (`kratos/progress`) |
+| `[highlight]`, `[block]` | Code block, with a new **Language** and **Line numbers** setting (Prism highlighting) |
+| `[bilibili]`, `[music]` | Paste the Bilibili video or NetEase Cloud Music song URL into an Embed block, or on its own line |
+
+- All old shortcodes still work, so existing posts are unaffected. `[hide]` and the new block share the same access check, and post editors always see hidden content.
+- Eight patterns appear under **Kratos** in the inserter: notices, titled panel, collapsible sections, download buttons, reply to view, skill bars, about-me card and highlighted code.
+- An editable **Before Footer** block template part (Appearance > Design > Patterns > Template Parts) prints above the footer on every page once it has content.
+- The front end no longer drops the block library CSS when the Classic Editor is chosen.
+- No build step is needed: the editor scripts are plain JavaScript using `wp.element`.
+
 ## Version and Commit History
 
 | Commit Hash | Date | Author | Description |

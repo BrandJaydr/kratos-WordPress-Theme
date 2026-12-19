@@ -113,10 +113,10 @@ function optionsframework_options(){
         'std'=>'1',
         'type'=>'checkbox');
     $options[] = array(
-        'name'=>'Gutenberg',
-        'desc'=>'Whether to use Gutenberg editor',
+        'name'=>'Block Editor',
+        'desc'=>'Use the block editor (Gutenberg) for posts and pages. Turn off to use the Classic Editor.',
         'id'=>'use_gutenberg',
-        'std'=>'0',
+        'std'=>'1',
         'type'=>'checkbox');
     $options[] = array(
         'name'=>'Sticky Sidebar',

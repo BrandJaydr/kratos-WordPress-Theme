@@ -37,6 +37,7 @@ function kratos_register_nav_menu(){
     add_theme_support('editor-styles');
     add_editor_style('static/css/editor-style.css');
     add_theme_support('customize-selective-refresh-widgets');
+    add_theme_support('block-template-parts');
     load_theme_textdomain('kratos',get_template_directory().'/languages');
 }
 add_action('after_setup_theme','kratos_register_nav_menu');
@@ -145,9 +146,11 @@ remove_filter('the_content_feed','wp_staticize_emoji');
 remove_filter('comment_text_rss','wp_staticize_emoji');
 remove_filter('wp_mail','wp_staticize_emoji_for_email');
 add_filter('emoji_svg_url','__return_false');
+// The block editor is on by default. Turning it off only switches post
+// editing back to the Classic Editor; block CSS stays on the front end so
+// posts written with blocks still display correctly.
 if(!kratos_option('use_gutenberg')){
     add_filter('use_block_editor_for_post','__return_false');
-    remove_action('wp_enqueue_scripts','wp_common_block_scripts_and_styles');
 }
 //Prohibit character escaping
 $qmr_work_tags = array('the_title','the_excerpt','single_post_title','comment_author','comment_text','link_description','bloginfo','term_description','category_description','widget_title','widget_text');

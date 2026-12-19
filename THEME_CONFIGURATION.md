@@ -23,7 +23,7 @@ This tab governs the foundational settings and global appearance of your website
 | **Excerpt Length** | `w_num` | Text | Number of characters in post summaries. | Used by `showSummary()` in `inc/myfunction.php`. | 110 is standard for Chinese; use 40-60 for English. |
 | **Category/Tag Info** | `show_head_cat/tag`| Checkbox | Show titles at top of archive pages. | Injected into `index.php` archive headers. | Good for UX; helps users know where they are. |
 | **Local Avatar** | `lo_ava` | Checkbox | Let users upload avatars to your server. | Adds an upload field to the User Profile page. | Disable if you want to save server disk space. |
-| **Gutenberg** | `use_gutenberg` | Checkbox | Toggle the new Block Editor. | If disabled, removes block styles and forces Classic Editor. | Enable if you prefer the modern block-based writing. |
+| **Block Editor** | `use_gutenberg` | Checkbox | Use the block editor for posts and pages (on by default). | If disabled, posts are edited in the Classic Editor. Block styles stay on the front end, so block content still displays correctly. | Keep it on to use the Kratos blocks, block styles and patterns. |
 | **Sticky Sidebar** | `site_sa` | Checkbox | Fixes sidebar position during scroll. | Managed by `sidebaraffix` in `static/js/kratos.js`. | Highly recommended for long pages to keep widgets visible. |
 | **Comment UA** | `comment_ua` | Checkbox | Display commenter's browser/OS. | Injected into comments via `inc/ua.php`. | Adds a techy feel to the comment section. |
 | **Copy Notice** | `copy_notice` | Checkbox | Alert on text copy. | Handled by a listener in `static/js/kratos.js`. | Can be annoying; use only if content protection is vital. |

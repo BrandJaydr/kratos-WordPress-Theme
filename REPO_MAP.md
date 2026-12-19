@@ -21,6 +21,9 @@ The root directory contains the core WordPress theme templates and essential doc
 | `style.css` | The main stylesheet. Also contains theme metadata (Version, Author, etc.). |
 | `theme.json` | Block editor settings: colour palette, gradients, font sizes, spacing and content widths. |
 | `template-parts/` | **Directory:** Reusable template parts loaded with `get_template_part()` (see below). |
+| `blocks/` | **Directory:** The theme's own blocks (`kratos/reply-gate`, `kratos/progress`), each with `block.json`, editor script and server render. |
+| `patterns/` | **Directory:** Block patterns, shown under the "Kratos" category in the inserter. Registered automatically. |
+| `parts/` | **Directory:** Block template parts editable in Appearance > Design (currently `before-footer.html`). |
 | `inc/` | **Directory:** Contains core theme logic, functional components, and integrated "plugins". |
 | `pages/` | **Directory:** Custom page templates for archives, links, Bilibili tracking, and more. |
 | `static/` | **Directory:** Static assets including CSS, JavaScript, fonts, and images. |
@@ -55,6 +58,7 @@ This directory houses the functional "guts" of the theme, organized into logical
 | `widgets.php` | Definitions for custom sidebar widgets (e.g., about me, social links). |
 | `OwO.json` | Configuration data for the "OwO" emoticon picker. |
 | `buttons/` | **Directory:** JavaScript and assets for custom editor buttons (shortcodes). |
+| `blocks.php` | Block editor support: registers the theme blocks, block styles, pattern category, Bilibili/NetEase embed handlers, the code-block language option and editable template parts. |
 | `assets.php` | Registers and enqueues every front-end style and script, builds the dynamic inline CSS from theme options, and passes settings to JavaScript. |
 | `helpers.php` | Shared helpers: `kratos_is_bibo()`, layout/sidebar resolution, `kratos_layout_open()`/`kratos_layout_close()`, body classes, the menu fallback. |
 | `friend-links.php` | Friend-link application form handler (nonce, honeypot, moderation queue). |
@@ -86,10 +90,11 @@ Specific layouts for unique site features.
 ## `static/` - Theme Assets
 Organization of non-PHP assets.
 
-- **`css/`**: Contains Bootstrap, Animate.css, Prism.js styles, custom login styling, `kratos-layout.css` (styles for the template parts) and `editor-style.css` (block editor styles).
+- **`css/`**: Contains Bootstrap, Animate.css, Prism.js styles, custom login styling, `kratos-layout.css` (styles for the template parts), `kratos-blocks.css` (block styles and theme blocks) and `editor-style.css` (block editor styles).
 - **`fonts/`**: Houses the Font Awesome icon font files.
 - **`js/`**: Core JavaScript files:
     - `kratos.js`: Primary theme logic and event handlers.
+    - `editor.js`: Block editor extensions (code-block language picker, Bilibili and NetEase embed variations).
     - `kratos-extras.js`: Table of contents, title swap, click words and plugin initialisation (re-run after PJAX loads).
     - `pjax.js`: Handles fast, no-refresh page transitions.
     - `prism.js`: Lightweight code highlighting for the frontend.

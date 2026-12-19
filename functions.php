@@ -13,6 +13,7 @@ $kratos_includes = array(
 	'inc/assets.php',
 	'pages/bilibililive/BilibiliLive.php',
 	'inc/shortcode.php',
+	'inc/blocks.php',
 	'inc/imgcfg.php',
 	'inc/post.php',
 	'inc/ua.php',

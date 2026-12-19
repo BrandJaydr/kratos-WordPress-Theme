@@ -1,0 +1,26 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kratos/reply-gate",
+	"title": "Reply to View",
+	"category": "text",
+	"icon": "lock",
+	"description": "Content that only shows to logged-in readers who have commented. Replaces the [hide] shortcode.",
+	"keywords": [ "hide", "hidden", "comment", "members" ],
+	"textdomain": "kratos",
+	"attributes": {
+		"scope": {
+			"type": "string",
+			"enum": [ "post", "site" ],
+			"default": "post"
+		}
+	},
+	"usesContext": [ "postId" ],
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true, "padding": true }
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

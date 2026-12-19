@@ -180,5 +180,12 @@
 				}
 			}
 		}
-	}
+	},
+	"templateParts": [
+		{
+			"name": "before-footer",
+			"title": "Before Footer",
+			"area": "uncategorized"
+		}
+	]
 }

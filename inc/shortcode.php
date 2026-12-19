@@ -67,13 +67,7 @@ add_shortcode('collapse','xcollapse');
 
 function hide($atts,$content=null,$code=""){
     $atts = shortcode_atts(array("reply_to_this"=>'true'),$atts,'hide');
-    $user = wp_get_current_user();
-    $has_commented = false;
-    if($user->exists()){
-        $query = array('author_email'=>$user->user_email,'status'=>'approve','count'=>true);
-        if('true'===$atts['reply_to_this']) $query['post_id'] = get_the_ID();
-        $has_commented = get_comments($query) > 0;
-    }
+    $has_commented = kratos_reader_has_commented('true'===$atts['reply_to_this']);
     if($has_commented) return '<div class="unhide"><div class="info">The following is hidden content:</div>'.do_shortcode($content).'</div>';
     $where = 'true'===$atts['reply_to_this']?'this post':'any post on this site';
     return '<div class="hide_notice">'.sprintf('Sorry, you must <a href="%1$s" rel="nofollow">Login</a> and comment on %2$s to read the hidden content',esc_url(wp_login_url(get_permalink())),$where).'</div>';
