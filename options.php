@@ -125,12 +125,6 @@ function optionsframework_options(){
         'std'=>'1',
         'type'=>'checkbox');
     $options[] = array(
-        'name'=>'Comment UA',
-        'desc'=>'Display commenter UA information in the comment area',
-        'id'=>'comment_ua',
-        'std'=>'0',
-        'type'=>'checkbox');
-    $options[] = array(
         'name'=>'Copy Notice',
         'desc'=>'Enable popup notice after copying article content',
         'id'=>'copy_notice',
@@ -142,6 +136,10 @@ function optionsframework_options(){
         'id'=>'page_html',
         'std'=>'0',
         'type'=>'checkbox');
+    // Modules tab: optional features (see inc/modules.php).
+    if ( function_exists( 'kratos_module_settings_fields' ) ) {
+        $options = array_merge( $options, kratos_module_settings_fields() );
+    }
     $options[] = array(
         'name'=>'Component Configuration',
         'type'=>'heading');
@@ -228,7 +226,8 @@ function optionsframework_options(){
             'color'=>'Solid Color'));
     $options[] = array(
         'name'=>'Header Settings for Image Mode',
-        'desc'=>'Only valid if Header Display Mode is set to Image.');
+        'desc'=>'Only valid if Header Display Mode is set to Image.',
+        'type'=>'info');
     $options[] = array(
         'name'=>'Header Image',
         'id'=>'background_image',
@@ -261,7 +260,8 @@ function optionsframework_options(){
     );
     $options[] = array(
         'name'=>'Header Settings for Solid Color Mode',
-        'desc'=>'Only valid if Header Display Mode is set to Solid Color.');
+        'desc'=>'Only valid if Header Display Mode is set to Solid Color.',
+        'type'=>'info');
     $options[] = array(
         'name'=>'Nav Bar Color',
         'desc'=>'Please use RGBA format, default 22,23,26,.9',
@@ -430,7 +430,8 @@ function optionsframework_options(){
         'type'=>'checkbox',);
     $options[] = array(
         'name'=>'Note:',
-        'desc'=>'Image width suggested > 750px, proportions must be consistent');
+        'desc'=>'Image width suggested > 750px, proportions must be consistent',
+        'type'=>'info');
     $options[] = array(
         'name'=>'Carousel Image-1',
         'id'=>'kratos_banner1',
@@ -604,7 +605,8 @@ function optionsframework_options(){
         'std'=>'',
         'type'=>'upload');
     $options[] = array(
-        'name'=>'Settings for User Registration');
+        'name'=>'Settings for User Registration',
+        'type'=>'info');
     $options[] = array(
         'name'=>'Register with Password',
         'desc'=>'Allow users to set password during registration (skip email verification)',
@@ -639,7 +641,8 @@ function optionsframework_options(){
         'type'=>'text');
     $options[] = array(
         'name'=>'Settings for Login Restriction',
-        'desc'=>'Disabled by default, but manual activation is recommended');
+        'desc'=>'Disabled by default, but manual activation is recommended',
+        'type'=>'info');
     $options[] = array(
         'name'=>'User Login Restriction',
         'desc'=>'Enable login restriction (required for settings below)',
@@ -726,65 +729,26 @@ function optionsframework_options(){
         'std'  => '1.8',
         'type' => 'text'
     );
-    $options[] = array(
-        'name' => 'Anime Avatar Picker',
-        'type' => 'heading'
-    );
-    $options[] = array(
-        'name' => 'Pick an Anime Avatar',
-        'desc' => 'Browse and select an anime avatar from Alpha Coders. Once selected, it will be downloaded to your media library and set as your local avatar.',
-        'id'   => 'anime_avatar_picker',
-        'type' => 'avatar_picker'
-    );
+    // Only when the Anime avatar picker module is on (inc/avatar-picker.php loaded).
+    if ( function_exists( 'kratos_avatar_picker_field' ) ) {
+        $options[] = array(
+            'name' => 'Anime Avatar Picker',
+            'type' => 'heading'
+        );
+        $options[] = array(
+            'name' => 'Pick an Anime Avatar',
+            'desc' => 'Browse and select an anime avatar from Alpha Coders. Once selected, it will be downloaded to your media library and set as your local avatar.',
+            'id'   => 'anime_avatar_picker',
+            'type' => 'avatar_picker'
+        );
+    }
     $options[] = array(
         'name'=>'Other Settings',
         'type'=>'heading');
     $options[] = array(
-        'name'=>'Enable Music Player Plugin',
-        'desc'=>'Will enable QPlayer music player',
-        'id'=>'openmusicplug',
-        'std'=>'0',
-        'type'=>'checkbox');
-    $options[] = array(
-        'name'=>'Display Article TOC Module',
-        'desc'=>'Will display TOC on article pages',
-        'id'=>'opencontent',
-        'std'=>'1',
-        'type'=>'checkbox');
-    $options[] = array(
-        'name'=>'Enable Live2D Model',
-        'desc'=>'Will display Live2D model on your site',
-        'id'=>'openlive2d',
-        'std'=>'0',
-        'type'=>'checkbox');
-    $options[] = array(
-        'name'=>'Enable Article Subscription',
-        'desc'=>'Enable subscription options on user profile page',
-        'id'=>'openpassage',
-        'std'=>'0',
-        'type'=>'checkbox');
-    $options[] = array(
         'name'=>'Display RSS Subscription',
         'desc'=>'Will display RSS subscription button at the bottom',
         'id'=>'show_rss',
-        'std'=>'0',
-        'type'=>'checkbox');
-    $options[] = array(
-        'name'=>'Editor Enhancement',
-        'desc'=>'Enable TinyMCE plugin for more editor features',
-        'id'=>'open_tinymce',
-        'std'=>'1',
-        'type'=>'checkbox');
-    $options[] = array(
-        'name'=>'Code Plugin',
-        'desc'=>'Enable Enlighter plugin for better code insertion experience',
-        'id'=>'open_enlighter',
-        'std'=>'0',
-        'type'=>'checkbox');
-    $options[] = array(
-        'name'=>'Music Player Default State',
-        'desc'=>'Check to expand music player by default',
-        'id'=>'open_music',
         'std'=>'0',
         'type'=>'checkbox');
     $options[] = array(

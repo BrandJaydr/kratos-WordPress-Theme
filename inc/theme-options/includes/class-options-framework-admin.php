@@ -68,14 +68,14 @@ class Options_Framework_Admin {
             <?php echo Options_Framework_Interface::optionsframework_tabs(); ?>
         </h2>
         <?php
-        file_get_contents('https://api.xiaoyou66.com/web/?url='.site_url()); settings_errors( 'options-framework' ); ?>
+        settings_errors( 'options-framework' ); ?>
         <div id="optionsframework-metabox" class="metabox-holder">
             <div id="optionsframework" class="postbox">
                 <form action="options.php" method="post">
                 <?php settings_fields( 'optionsframework' ); ?>
                 <?php Options_Framework_Interface::optionsframework_fields(); /* Settings */ ?>
                 <div id="optionsframework-submit">
-                    <a style="position: absolute;top: 13px;right: 10px;" href="http://help.xiaoyou66.com/" target="_blank">Help Document</a>
+                    <a style="position: absolute;top: 13px;right: 10px;" href="https://github.com/BrandJaydr/kratos-WordPress-Theme/blob/master/THEME_CONFIGURATION.md" target="_blank" rel="noopener">Settings Guide</a>
                     <input type="submit" class="button-primary" name="update" value="Save Settings" />
                     <input type="submit" class="reset-button button-secondary" name="reset" value="Restore Defaults" onclick="return confirm('<?php print esc_js('Are you sure you want to restore defaults?'); ?>');" />
                     <div class="clear" ></div>

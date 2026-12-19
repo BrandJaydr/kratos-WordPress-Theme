@@ -1,10 +1,5 @@
 <?php
-include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
-//Integrate QPlayer  into the theme
-if(!is_plugin_active('QPlayer/QPlayer.php')) if(kratos_option('openmusicplug')) include ("QPlayer/QPlayer.php");
-if(!is_plugin_active('tinymce-advanced/tinymce-advanced.php')) if(kratos_option('open_tinymce')) include ("tinymce-advanced/tinymce-advanced.php");
-/*Integrated code beautification plugin*/
-if(!is_plugin_active('enlighter/Enlighter.php')) if(kratos_option('open_enlighter')) include ("enlighter/Enlighter.php");
+// QPlayer, TinyMCE Advanced and Enlighter are loaded as modules (inc/modules.php).
 
 //Word count
 function count_words ($text = '') {
@@ -86,7 +81,7 @@ function article_index($content) {
         . '<ol id="index-ul">' . implode( "\n", $items ) . '</ol></nav>';
     return $toc . $content;
 }
-if(kratos_option('opencontent')) add_filter( 'the_content', 'article_index');
+if(kratos_module_active('toc')) add_filter( 'the_content', 'article_index');
 
 //Display random avatars
 function local_random_avatar( $avatar, $id_or_email, $size, $default, $alt) {
@@ -251,7 +246,7 @@ function update_email_setting($id)
             emaillist_remove($user->user_email);
     }
 }
-if(kratos_option('openpassage'))
+if(kratos_module_active('subscription'))
 {
     add_action('show_user_profile', 'open_email');
     add_action('personal_options_update', 'update_email_setting');

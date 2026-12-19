@@ -15,7 +15,7 @@
 defined( 'ABSPATH' ) || exit;
 
 if ( ! defined( 'FILE_PATH' ) ) {
-	define( 'FILE_PATH', __DIR__ ); // Kept for backwards compatibility with child themes.
+	define( 'FILE_PATH', get_template_directory() . '/inc/live2d' ); // Kept for backwards compatibility with child themes.
 }
 
 /**
@@ -117,7 +117,7 @@ function kratos_tools_handle_post() {
 				break;
 			}
 			$js = isset( $_POST['live2d-setting'] ) ? wp_unslash( $_POST['live2d-setting'] ) : ''; // phpcs:ignore -- raw JavaScript by a user with unfiltered_html + edit_themes
-			$ok = false !== file_put_contents( __DIR__ . '/waifu-tips.js', $js ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			$ok = false !== file_put_contents( get_template_directory() . '/inc/live2d/waifu-tips.js', $js ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			$notices[] = $ok ? array( 'success', 'Live2D settings saved (clear any page cache for them to take effect).' ) : array( 'error', 'Could not write waifu-tips.js. Check file permissions.' );
 			break;
 
@@ -241,11 +241,11 @@ function live2d_option_page() {
 		</form>
 
 		<h2>Live2D Model Settings</h2>
-		<?php if ( kratos_tools_can_edit_js() ) : ?>
+		<?php if ( kratos_tools_can_edit_js() && kratos_module_active( 'live2d' ) ) : ?>
 			<p>Edits <code>inc/live2d/waifu-tips.js</code> directly. Only change the settings section. Theme updates overwrite this file, so keep a copy of your changes.</p>
 			<form method="post" action="<?php echo esc_url( $action ); ?>">
 				<?php $field( 'live2d' ); ?>
-				<textarea rows="12" class="large-text code" name="live2d-setting"><?php echo esc_textarea( (string) file_get_contents( __DIR__ . '/waifu-tips.js' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions ?></textarea>
+				<textarea rows="12" class="large-text code" name="live2d-setting"><?php echo esc_textarea( (string) file_get_contents( get_template_directory() . '/inc/live2d/waifu-tips.js' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions ?></textarea>
 				<?php submit_button( 'Save Live2D settings' ); ?>
 			</form>
 		<?php else : ?>

@@ -98,7 +98,7 @@ add_filter('excerpt_more','kratos_excerpt_more');
 function kratos_style_switch(){
     $pagelink = kratos_option('bibo_pagelink');
     $style = kratos_request_text('style','get');
-    if(!$pagelink){
+    if(!kratos_bibo_available()){
         if(isset($_COOKIE['goto_bibo'])) setcookie('goto_bibo','0',time()-3600,COOKIEPATH?COOKIEPATH:'/',COOKIE_DOMAIN);
         return;
     }
@@ -114,7 +114,7 @@ function kratos_style_switch(){
         exit;
     }
     // Visiting the Bilibili dynamics page switches the visitor to the Bibo layout.
-    if(is_page_template('pages/page-bibo.php')&&kratos_option('bibo_open')&&!(isset($_COOKIE['goto_bibo'])&&'1'===$_COOKIE['goto_bibo'])){
+    if(is_page_template('pages/page-bibo.php')&&!(isset($_COOKIE['goto_bibo'])&&'1'===$_COOKIE['goto_bibo'])){
         setcookie('goto_bibo','1',time()+YEAR_IN_SECONDS,$path,COOKIE_DOMAIN);
         $_COOKIE['goto_bibo']='1';
     }

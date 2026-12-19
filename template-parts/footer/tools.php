@@ -8,7 +8,7 @@
 	<?php if ( kratos_option( 'cd_weixin' ) && kratos_option( 'weixin_image' ) ) : ?>
 		<div id="wechat-img" class="wechat-img"><span class="fa fa-weixin"></span><div id="wechat-pic"><img src="<?php echo esc_url( kratos_option( 'weixin_image' ) ); ?>" alt="WeChat"></div></div>
 	<?php endif; ?>
-	<?php if ( kratos_option( 'bibo_open' ) && kratos_option( 'bibo_pagelink' ) ) : ?>
+	<?php if ( kratos_bibo_available() ) : ?>
 		<div class="bilbili-box">
 			<a href="<?php echo esc_url( add_query_arg( 'style', kratos_is_bibo() ? 'kratos' : 'bibo', home_url( '/' ) ) ); ?>" title="<?php esc_attr_e( 'Switch Style', 'kratos' ); ?>"><span class="fa fa-exchange"></span></a>
 		</div>

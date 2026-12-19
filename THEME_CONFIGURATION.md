@@ -25,9 +25,31 @@ This tab governs the foundational settings and global appearance of your website
 | **Local Avatar** | `lo_ava` | Checkbox | Let users upload avatars to your server. | Adds an upload field to the User Profile page. | Disable if you want to save server disk space. |
 | **Block Editor** | `use_gutenberg` | Checkbox | Use the block editor for posts and pages (on by default). | If disabled, posts are edited in the Classic Editor. Block styles stay on the front end, so block content still displays correctly. | Keep it on to use the Kratos blocks, block styles and patterns. |
 | **Sticky Sidebar** | `site_sa` | Checkbox | Fixes sidebar position during scroll. | Managed by `sidebaraffix` in `static/js/kratos.js`. | Highly recommended for long pages to keep widgets visible. |
-| **Comment UA** | `comment_ua` | Checkbox | Display commenter's browser/OS. | Injected into comments via `inc/ua.php`. | Adds a techy feel to the comment section. |
 | **Copy Notice** | `copy_notice` | Checkbox | Alert on text copy. | Handled by a listener in `static/js/kratos.js`. | Can be annoying; use only if content protection is vital. |
 | **Page Pseudo-static** | `page_html` | Checkbox | Adds `.html` to Page URLs. | Modifies rewrite rules in `inc/core.php`. | Optional; purely for URL aesthetics. |
+
+---
+
+## 1a. Modules
+Optional features. A module that is off loads none of its PHP, CSS or JavaScript (see `inc/modules.php`).
+
+| Module | ID | Default | What it does |
+| :--- | :--- | :--- | :--- |
+| **Bilibili and Bibo** | `module_bilibili` | On if the site already uses Bibo or a Bilibili page template, otherwise off | Bibo layout and dynamics wall, anime tracker page template. When off, those page templates are hidden and pages that use them fall back to the default page template. |
+| **Live2D mascot** | `openlive2d` | Off | Animated character. Needs a Live2D model API. |
+| **Live2D model API URL** | `live2d_api` | Empty (`/live2d-api/` on this site) | Where the mascot loads its models from. |
+| **QPlayer music player** | `openmusicplug` | Off | Floating music player (configure songs in Settings > QPlayer). Hidden until it has songs. |
+| **Expand the music player by default** | `open_music` | Off | Shows QPlayer open on page load. |
+| **Table of contents** | `opencontent` | On | TOC on posts with headings. |
+| **Donate button** | `module_donate` | On | Donate button under posts; needs an Alipay or WeChat Pay QR code. |
+| **Share buttons** | `module_share` | On | Share button under posts. |
+| **Commenter browser and OS icons** | `comment_ua` | Off | Browser/OS icons beside each comment (`inc/ua.php`). |
+| **Email subscription** | `openpassage` | Off | Lets users subscribe to new posts from their profile. |
+| **Anime avatar picker** | `module_avatar_picker` | Off | Pick an avatar from alphacoders.com. Adds the "Anime Avatar Picker" tab. |
+| **Classic Editor toolbar** | `open_tinymce` | Off | Bundled TinyMCE Advanced; only useful with the Classic Editor. |
+| **Enlighter code highlighter** | `open_enlighter` | Off | Bundled Enlighter plugin. |
+
+Developers can add modules or force one on or off with the `kratos_modules` and `kratos_module_active` filters.
 
 ---
 
@@ -124,9 +146,8 @@ Hardens and brands the WordPress login experience.
 ## 11. Other Settings (其他设置)
 Toggles for functional extensions and interactive features.
 
-- **Plugins**: Enable/Disable bundled QPlayer (Music), TinyMCE (Editor), and Enlighter (Code Highlight).
+- **Plugins and Live2D on/off**: now on the **Modules** tab (section 1a).
 - **Live2D**:
-    - **Toggle** (`openlive2d`): Show the animated "Waifu" character.
     - **Position** (`wifuside`): CSS-like positioning (e.g., `left:30`).
     - **Side Switch** (`wifuchange`): If enabled, flips the Live2D character to the opposite side on post pages.
 - **Interactivity**:

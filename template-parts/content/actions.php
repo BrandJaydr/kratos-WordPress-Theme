@@ -6,7 +6,8 @@
  */
 $args = wp_parse_args( $args ?? array(), array( 'like' => false, 'donate' => false, 'share' => false ) );
 // Donations need at least one payment QR code.
-$args['donate'] = $args['donate'] && ( kratos_option( 'alipayqr_url' ) || kratos_option( 'wechatpayqr_url' ) );
+$args['donate'] = $args['donate'] && kratos_module_active( 'donate' ) && ( kratos_option( 'alipayqr_url' ) || kratos_option( 'wechatpayqr_url' ) );
+$args['share']  = $args['share'] && kratos_module_active( 'share' );
 if ( ! $args['like'] && ! $args['donate'] && ! $args['share'] ) {
 	return;
 }

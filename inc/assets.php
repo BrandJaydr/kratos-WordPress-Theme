@@ -14,7 +14,7 @@
  * @return bool
  */
 function kratos_live2d_enabled() {
-	return (bool) apply_filters( 'kratos_live2d_enabled', kratos_option( 'openlive2d' ) && ! wp_is_mobile() );
+	return (bool) apply_filters( 'kratos_live2d_enabled', kratos_module_active( 'live2d' ) && ! wp_is_mobile() );
 }
 
 /**
@@ -193,7 +193,9 @@ function kratos_enqueue_assets() {
 	if ( kratos_live2d_enabled() ) {
 		wp_enqueue_script( 'kratos-waifu-tips', $uri . '/inc/live2d/waifu-tips.js', array( 'theme-jq' ), $ver, array( 'in_footer' => true ) );
 		wp_enqueue_script( 'kratos-live2d', $uri . '/inc/live2d/live2d.js', array( 'kratos-waifu-tips' ), $ver, array( 'in_footer' => true ) );
-		wp_add_inline_script( 'kratos-live2d', 'initModel(' . wp_json_encode( $uri . '/inc/live2d/waifu-tips.json' ) . ');' );
+		$live2d_api = trim( (string) kratos_option( 'live2d_api' ) );
+		$live2d_js  = $live2d_api ? 'live2d_settings.modelAPI=' . wp_json_encode( trailingslashit( esc_url_raw( $live2d_api ) ) ) . ';' : '';
+		wp_add_inline_script( 'kratos-live2d', $live2d_js . 'initModel(' . wp_json_encode( $uri . '/inc/live2d/waifu-tips.json' ) . ');' );
 	}
 
 	$site_sa_h = 0;

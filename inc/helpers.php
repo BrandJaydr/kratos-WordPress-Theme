@@ -8,6 +8,16 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Whether the Bibo layout can be used at all: the Bilibili module is on,
+ * Bibo is enabled and its page is set.
+ *
+ * @return bool
+ */
+function kratos_bibo_available() {
+	return kratos_module_active( 'bilibili' ) && kratos_option( 'bibo_open' ) && kratos_option( 'bibo_pagelink' );
+}
+
+/**
  * Whether the visitor is browsing in the alternate "Bibo" (Bilibili-style) layout.
  *
  * Replaces the scattered, unchecked `$_COOKIE['goto_bibo']==1` comparisons, which
@@ -16,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
  * @return bool
  */
 function kratos_is_bibo() {
-	if ( ! kratos_option( 'bibo_open' ) || ! kratos_option( 'bibo_pagelink' ) ) {
+	if ( ! kratos_bibo_available() ) {
 		return false;
 	}
 	// The Bilibili dynamics page always uses the Bibo layout.

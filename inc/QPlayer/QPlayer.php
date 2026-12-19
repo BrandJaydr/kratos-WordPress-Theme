@@ -14,9 +14,8 @@ define('QPlayer_VER', '1.3.4.2');
 require dirname(__FILE__) . '/option.php';
 
 
-add_action( 'init', 'QPlayer_add_jquery');
 add_action('admin_menu', 'QPlayer_menu');
-add_action('wp_footer', 'footer');
+add_action('wp_footer', 'kratos_qplayer_footer', 5);
 add_filter('plugin_action_links', 'QPlayer_plugin_setting', 10, 2);
 
 
@@ -37,8 +36,10 @@ function QPlayer_plugin_setting( $links, $file )
 }
 
 
-function footer(){
-    wp_enqueue_style( 'player', QPlayer_URL.'/css/player.css','',QPlayer_VER);
+function kratos_qplayer_footer(){
+    // Nothing to play until songs are added in Settings > QPlayer.
+    if ( '' === trim( (string) get_option('musicList') ) ) return;
+    wp_enqueue_style( 'qplayer', QPlayer_URL.'/css/player.css',array(),QPlayer_VER);
     get_option('random')?$random="true":$random="false";
     echo kratos_option('open_music') ?'<div id="QPlayer" style="z-index:999999;transform: translateX(250px);">': '<div id="QPlayer" style="z-index:999999">';
 	echo '<div id="pContent">
@@ -76,18 +77,19 @@ function footer(){
 		</div>
          ';
          
-    if(get_option('color') != '') {
+    $qplayer_color = sanitize_hex_color( (string) get_option('color') );
+    if($qplayer_color) {
         echo '<style>
         #pContent .ssBtn {
-            background-color:'.get_option('color').'!important;
+            background-color:'.$qplayer_color.'!important;
         }
         #playlist li.playing, #playlist li:hover{
-            border-left-color:'.get_option('color').';
+            border-left-color:'.$qplayer_color.';
         }
         </style>';
     }
     if (get_option('css') != '') {
-        echo '<style>'.get_option('css').'</style>' . "\n";
+        echo '<style>'.wp_strip_all_tags(get_option('css')).'</style>' . "\n";
     }
 
     echo '
@@ -96,8 +98,8 @@ function footer(){
           var playlist = ['.get_option('musicList').'];
           var isRotate = '.(get_option('rotate')?1:0).';
         </script> ' . "\n";
-    wp_enqueue_script( 'marquee', QPlayer_URL.'/js/jquery.marquee.min.js','jquery',QPlayer_VER, true);
-    wp_enqueue_script( 'player', QPlayer_URL.'/js/player.js','jquery',QPlayer_VER, true);
+    wp_enqueue_script( 'qplayer-marquee', QPlayer_URL.'/js/jquery.marquee.min.js',array('jquery'),QPlayer_VER, true);
+    wp_enqueue_script( 'qplayer', QPlayer_URL.'/js/player.js',array('jquery','qplayer-marquee'),QPlayer_VER, true);
 
     if (get_option('js') != '') {
         echo '<script>'.get_option('js').'</script>' . "\n";

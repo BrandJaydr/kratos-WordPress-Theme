@@ -1,8 +1,9 @@
 <?php
-if(!kratos_option('comment_ua')) return;
-function user_agent_show(){
-    global $comment;
-    $useragent = $comment->comment_agent;
+// Loaded only when the "Commenter browser and OS icons" module is on (inc/modules.php).
+function user_agent_show($the_comment=null){
+    if(!$the_comment){ global $comment; $the_comment = $comment; }
+    $useragent = $the_comment instanceof WP_Comment ? (string)$the_comment->comment_agent : '';
+    if('' === $useragent) return null;
     $title = $version = $code = null;
     if(preg_match('/iPad/i',$useragent)){
         $title = 'iPad';
@@ -425,15 +426,21 @@ function user_agent_show(){
         return '<div class="useragent"><img src="'.esc_url($uapic.$bcode.'.png').'" alt="" style="margin-top:-3px;width:16px;height:16px"> '.esc_html($btitle).' <img src="'.esc_url($uapic.$code.'.png').'" alt="" style="margin-left:5px;margin-top:-3px;width:16px;height:16px"> '.esc_html($title.' '.$version).'</div>';
     }else return null;
 }
-function user_agent_display_comment(){
-    global $comment;
-    remove_filter('comment_text','user_agent');
-    apply_filters('get_comment_text',$comment->comment_content);
-    if(empty($_POST['comment_post_ID'])||is_admin()) echo apply_filters('comment_text',$comment->comment_content);
+/**
+ * Put the commenter's browser and OS icons before the comment text.
+ *
+ * @param string          $text    Comment text.
+ * @param WP_Comment|null $comment Comment.
+ * @return string
+ */
+function kratos_comment_ua_text($text, $comment = null){
+    if(is_admin() || is_feed() || !($comment instanceof WP_Comment)) return $text;
+    $ua = user_agent_show($comment);
+    return $ua ? $ua.$text : $text;
 }
+add_filter('comment_text','kratos_comment_ua_text',20,2);
+
+// Back-compat for child themes that called this directly.
 function user_agent(){
-    echo user_agent_show();
-    user_agent_display_comment();
-    add_filter('comment_text','user_agent');
+    echo user_agent_show(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in user_agent_show().
 }
-add_filter('comment_text','user_agent');

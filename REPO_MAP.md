@@ -43,7 +43,9 @@ This directory houses the functional "guts" of the theme, organized into logical
 | :--- | :--- |
 | `QPlayer/` | An integrated, customizable background music player component. |
 | `enlighter/` | The EnlighterJS component used for advanced, beautiful code highlighting. |
-| `live2d/` | Logic and assets for the "Waifu" (Live2D) animated character feature. |
+| `live2d/` | Scripts and assets for the Live2D mascot module. |
+| `modules.php` | The optional-module registry: which features exist, their on/off settings (Theme Settings > Modules) and which files each loads. |
+| `theme-tools.php` | The Settings > Theme Tools admin page (Live2D script editor, image resource packs, friend links, subscribers). |
 | `theme-options/` | The underlying framework that powers the theme's settings panel. |
 | `tinymce-advanced/` | Enhancements for the WordPress Classic Editor (TinyMCE). |
 | `avatars.php` | Manages local avatar uploads and Gravatar server mirrors. |
@@ -54,7 +56,7 @@ This directory houses the functional "guts" of the theme, organized into logical
 | `share.php` | Implementation of social media sharing buttons. |
 | `shortcode.php` | Definitions for custom shortcodes used in the post editor. |
 | `smtp.php` | Custom SMTP mailer configuration for reliable email delivery. |
-| `ua.php` | Parses and displays user browser and OS icons in the comment section. |
+| `ua.php` | Commenter browser and OS icons (loaded only when that module is on). |
 | `widgets.php` | Definitions for custom sidebar widgets (e.g., about me, social links). |
 | `OwO.json` | Configuration data for the "OwO" emoticon picker. |
 | `buttons/` | **Directory:** JavaScript and assets for custom editor buttons (shortcodes). |

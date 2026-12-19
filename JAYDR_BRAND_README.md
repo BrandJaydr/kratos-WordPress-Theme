@@ -72,6 +72,21 @@ The theme is now a **hybrid theme**: still built from PHP templates, but with fi
 - The front end no longer drops the block library CSS when the Classic Editor is chosen.
 - No build step is needed: the editor scripts are plain JavaScript using `wp.element`.
 
+### 3.0.0-dev: Stage 4 Optional Modules
+
+Niche features are now **modules** with on/off switches on a new **Theme Settings > Modules** tab. A module that is off loads none of its code, styles or scripts. The registry is `inc/modules.php`; child themes and plugins can add modules with the `kratos_modules` filter or force one on or off with `kratos_module_active`.
+
+- **Modules:** Bilibili and Bibo, Live2D mascot, QPlayer music player, table of contents, donate button, share buttons, commenter browser/OS icons, email subscription, anime avatar picker, TinyMCE Advanced, Enlighter.
+- **Existing sites keep working.** Saved settings are untouched. Bilibili and Bibo stays on for any site that already uses Bibo or a Bilibili page template. If it is switched off, those templates disappear from the page editor and pages still using them fall back to the default page template instead of breaking.
+- **New defaults** for fresh installs: TinyMCE Advanced and the anime avatar picker (which scrapes a third-party site) start off, because the block editor is now the default.
+- **Live2D model API URL** setting, so the mascot can use any API instead of a hand-edited script.
+- **Fixes found while testing the modules:**
+  - The Theme Settings page sent the site URL to `api.xiaoyou66.com` on every visit. Removed. The help link now points to this repository's settings guide.
+  - QPlayer replaced WordPress's jQuery with a bundled jQuery 2.2.1 on every page (old, with known XSS issues, and it broke other scripts). It now uses core jQuery. Its colour setting is escaped, its global `footer()` function was renamed, and it no longer renders, or throws errors, when no songs are set.
+  - Turning on commenter UA icons caused a fatal error on modern WordPress (`Walker_Comment::filter_comment_text()` argument error). The filter was rewritten.
+  - Five settings entries had no field type and raised PHP warnings on the settings page.
+- The Theme Tools admin page moved from `inc/live2d/live2d.php` to `inc/theme-tools.php`.
+
 ## Version and Commit History
 
 | Commit Hash | Date | Author | Description |

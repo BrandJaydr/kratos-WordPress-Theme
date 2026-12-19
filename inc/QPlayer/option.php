@@ -1,12 +1,7 @@
 <?php 
 
-function QPlayer_add_jquery() {
-    if ( !is_admin()) {
-        wp_deregister_script('jquery');
-        wp_register_script('jquery', QPlayer_URL.'/js/jquery.min.js','' ,'2.2.1', true);
-        wp_enqueue_script('jquery');  
-    }
-}
+// QPlayer uses WordPress's own jQuery. It used to replace it with a bundled
+// jQuery 2.2.1, which broke other scripts and has known vulnerabilities.
 
 /**
  * Get song information from Netease

@@ -351,7 +351,7 @@
 
 
 function initMarquee(){
-	$('.marquee').marquee({
+	jQuery('.marquee').marquee({
 	    //speed in milliseconds of the marquee
 	    duration: 15000,
 	    //gap in pixels between the tickers
@@ -368,7 +368,7 @@ function initMarquee(){
 //Detect if total width of title and author info exceeds player, Return if exceededtrueEnable marquee
 function isExceedTag() {
 	var isExceedTag = false;
-	if ($('.musicTag strong').width() + $('.musicTag span').width() + $('.musicTag .artist').width() > $('.musicTag').width()) {
+	if (jQuery('.musicTag strong').width() + jQuery('.musicTag span').width() + jQuery('.musicTag .artist').width() > jQuery('.musicTag').width()) {
 	    isExceedTag = true;
 	}
 	return isExceedTag;
@@ -393,38 +393,38 @@ function shuffle(array) {
 function showNotification(info) {
 	isShowNotification = true;
 	//Check if notification exists, Remove if exists
-    if ($('.qplayer-notification').length>0) {
-    	$('.qplayer-notification').remove();
+    if (jQuery('.qplayer-notification').length>0) {
+    	jQuery('.qplayer-notification').remove();
     	clearTimeout(autoClearTimer);
     	clearTimeout(autoShowTimer);
     }
-	$('body').append('<div class="qplayer-notification animation-target"><span class="qplayer-notification-icon">i</span><span class="body" style="box-shadow: rgba(0, 0, 0, 0.0980392) 0px 0px 5px;"><span class="message"></span></span><a class="close" href="#" onclick="closeNotification();return false;">×</a><div style="clear: both"></div>');
-	$('.qplayer-notification .message').text(info);
+	jQuery('body').append('<div class="qplayer-notification animation-target"><span class="qplayer-notification-icon">i</span><span class="body" style="box-shadow: rgba(0, 0, 0, 0.0980392) 0px 0px 5px;"><span class="message"></span></span><a class="close" href="#" onclick="closeNotification();return false;">×</a><div style="clear: both"></div>');
+	jQuery('.qplayer-notification .message').text(info);
 	//Usewidth:autoTo automatically get notification bar width
-	var width = $('.qplayer-notification').css({"opacity":"0", "width":"auto"}).width() + 20;
-	$('.qplayer-notification').css({"width":"50px","opacity":"1"});
+	var width = jQuery('.qplayer-notification').css({"opacity":"0", "width":"auto"}).width() + 20;
+	jQuery('.qplayer-notification').css({"width":"50px","opacity":"1"});
 
 	autoShowTimer = setTimeout(function(){
-		$('.qplayer-notification').css({"width":width,"transition":"all .7s ease"});
-		$('.qplayer-notification .close').delay(500).show(0);
+		jQuery('.qplayer-notification').css({"width":width,"transition":"all .7s ease"});
+		jQuery('.qplayer-notification .close').delay(500).show(0);
 	},1500);
-	autoClearTimer = setTimeout("if ($('.qplayer-notification').length>0) {closeNotification()}",8000);
+	autoClearTimer = setTimeout("if (jQuery('.qplayer-notification').length>0) {closeNotification()}",8000);
 }
 
 
 function closeNotification() {
 	isShowNotification = false;
-	$('.qplayer-notification').css({"width":"50px","transition":"all .7s ease"});
-	$('.qplayer-notification .close').delay(500).hide(0);
+	jQuery('.qplayer-notification').css({"width":"50px","transition":"all .7s ease"});
+	jQuery('.qplayer-notification .close').delay(500).hide(0);
 	setTimeout(function(){
 		if (!isShowNotification) {
-			$('.qplayer-notification').css("opacity","0");
-			$('.qplayer-notification-icon').css({"transform":"scale(0)","transition":"transform .5s ease"});
+			jQuery('.qplayer-notification').css("opacity","0");
+			jQuery('.qplayer-notification-icon').css({"transform":"scale(0)","transition":"transform .5s ease"});
 	    }
 	},1000);
 	setTimeout(function(){
 		if (!isShowNotification) {
-			$('.qplayer-notification').remove();
+			jQuery('.qplayer-notification').remove();
 		}
 	},1500);
     clearTimeout(autoClearTimer);
@@ -438,21 +438,21 @@ function closeNotification() {
 */
 function showTips(div, info, func) {
 	var box_height = 100;
-	$('body').append('<div class="qplayer_tips"><span class="tips_arrow"></span><span class="info" style="display:none">' + info + '</span><button class="tips_button" onclick="removeTips()">Do not prompt again</button></div>');
-	$('.qplayer_tips').css({"top":$(div).offset().top-box_height-30-15, "left": $(div).offset().left-28});
-	$('.qplayer_tips').css({"height":box_height,"transition":"all .5s ease-in-out"});
-	$('.qplayer_tips .info').delay(500).fadeIn();
-	$('.tips_arrow').css({"border-width":"15px","transition":"all .5s ease-in-out"});
-	$('.tips_button').css({"height":"30px","transition":"all .5s ease-in-out"});
+	jQuery('body').append('<div class="qplayer_tips"><span class="tips_arrow"></span><span class="info" style="display:none">' + info + '</span><button class="tips_button" onclick="removeTips()">Do not prompt again</button></div>');
+	jQuery('.qplayer_tips').css({"top":jQuery(div).offset().top-box_height-30-15, "left": jQuery(div).offset().left-28});
+	jQuery('.qplayer_tips').css({"height":box_height,"transition":"all .5s ease-in-out"});
+	jQuery('.qplayer_tips .info').delay(500).fadeIn();
+	jQuery('.tips_arrow').css({"border-width":"15px","transition":"all .5s ease-in-out"});
+	jQuery('.tips_button').css({"height":"30px","transition":"all .5s ease-in-out"});
 	if (func != undefined) {
-		$('.tips_button').click(func);
+		jQuery('.tips_button').click(func);
 	}
 }
 
 function removeTips() {
-	$('.qplayer_tips .info').fadeOut();
-	$('.qplayer_tips').css({"height":"0","transition":"all .5s ease-in-out"});
-	$('.tips_arrow').css({"border-width":"0","transition":"all .5s ease-in-out"});
-	$('.tips_button').css({"opacity":"0","transition":"all .2s ease-in-out"});
-	setTimeout(function(){$('.qplayer_tips').remove()}, 500);
+	jQuery('.qplayer_tips .info').fadeOut();
+	jQuery('.qplayer_tips').css({"height":"0","transition":"all .5s ease-in-out"});
+	jQuery('.tips_arrow').css({"border-width":"0","transition":"all .5s ease-in-out"});
+	jQuery('.tips_button').css({"opacity":"0","transition":"all .2s ease-in-out"});
+	setTimeout(function(){jQuery('.qplayer_tips').remove()}, 500);
 }
