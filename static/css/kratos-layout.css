@@ -12,6 +12,7 @@
 	width: 1px;
 	word-wrap: normal !important;
 }
+
 .skip-link:focus {
 	clip: auto;
 	clip-path: none;
@@ -49,10 +50,12 @@
 body.kratos-bibo-body {
 	background: #d4d5e0 url(../../pages/bilibililive/images/body_repeat.png) repeat-x center 0;
 }
+
 body.kratos-bibo-body #aside-user strong,
 body.kratos-bibo-body #aside-user .text-muted {
 	color: #848484;
 }
+
 .kratos-bibo {
 	padding-top: 50px;
 	background-color: #fff;
@@ -61,21 +64,26 @@ body.kratos-bibo-body #aside-user .text-muted {
 	background-attachment: fixed;
 	background-size: 100%;
 }
+
 #loop.kratos-bibo-full {
 	width: 100%;
 }
+
 .kratos-bibo-full #main {
 	min-height: 514px;
 }
+
 .kratos-bibo-pager {
 	display: flex;
 	justify-content: space-between;
 	gap: 4%;
 }
+
 .kratos-bibo-pager .btn {
 	border-radius: 5px;
 	width: 100%;
 }
+
 .kratos-bibo-pager a {
 	flex: 0 0 48%;
 }
@@ -85,6 +93,7 @@ body.kratos-bibo-body #aside-user .text-muted {
 .kratos-post-content .alignfull {
 	max-width: 100%;
 }
+
 .kratos-post-content .wp-block-image img,
 .kratos-post-content img {
 	max-width: 100%;
@@ -96,12 +105,14 @@ body.kratos-bibo-body #aside-user .text-muted {
 	text-align: center;
 	padding: 60px 20px;
 }
+
 .kratos-404 .kratos-404-code {
 	font-size: 120px;
 	line-height: 1;
 	margin: 0;
 	font-weight: 400;
 }
+
 .kratos-404 .search-form {
 	max-width: 360px;
 	margin: 20px auto 0;
@@ -112,13 +123,16 @@ body.kratos-bibo-body #aside-user .text-muted {
 article.post.kratos-status {
 	border-radius: 15px;
 }
+
 .kratos-status .status-webo .item-diary:first-child {
 	border-bottom-left-radius: 15px;
 }
+
 .kratos-status .status-webo .item-diary:last-child {
 	border-right: 0;
 	border-bottom-right-radius: 15px;
 }
+
 .kratos-bibo-body .kratos-status .status-webo .item-diary {
 	width: 49.9%;
 }
@@ -127,6 +141,7 @@ article.post.kratos-status {
 	font-size: 25px;
 	color: #f00;
 }
+
 .status-webo .state .kratos-last {
 	border-right: 0;
 }
@@ -136,13 +151,16 @@ article.post.kratos-status {
 	border-radius: 4px;
 	margin-bottom: 15px;
 }
+
 .kratos-link-form {
 	text-align: center;
 }
+
 .kratos-link-form .btn {
 	border-radius: 10px;
 	margin-top: 10px;
 }
+
 .kratos-hp {
 	position: absolute;
 	left: -9999px;
@@ -153,6 +171,7 @@ article.post.kratos-status {
 	list-style: none;
 	padding-left: 0;
 }
+
 #archives .title-h2 {
 	font-size: 18pt;
 }
@@ -169,3 +188,99 @@ article.post.kratos-status {
 	display: block;
 	text-decoration: none;
 }
+
+/* Sticky sidebar (static/js/kratos.js) */
+#kratos-widget-area.is-sticky { position: sticky; }
+
+/* Toast messages */
+.kratos-toast {
+	position: fixed;
+	left: 50%;
+	bottom: 40px;
+	z-index: 100000;
+	max-width: 90vw;
+	padding: 10px 18px;
+	border-radius: 6px;
+	background: rgba(0, 0, 0, 0.78);
+	color: #fff;
+	font-size: 14px;
+	line-height: 1.5;
+	opacity: 0;
+	pointer-events: none;
+	transform: translate(-50%, 10px);
+	transition: opacity 0.2s, transform 0.2s;
+}
+
+.kratos-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* Dialogs: donate and image lightbox */
+.kratos-dialog {
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+	max-width: 92vw;
+}
+
+.kratos-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+
+.kratos-dialog__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1em;
+	padding: 10px 14px;
+	border-bottom: 1px solid #eee;
+}
+
+.kratos-dialog__close {
+	border: 0;
+	background: none;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+	color: #666;
+}
+
+.kratos-dialog--donate { width: 300px; }
+
+.kratos-dialog--donate .donate-box { padding: 14px; }
+
+.kratos-dialog--donate .pay-img { width: 220px; height: 220px; object-fit: contain; margin: 10px auto; display: block; }
+
+.kratos-dialog--donate .choose-pay { display: flex; justify-content: center; gap: 12px; }
+
+.kratos-dialog--donate .pay-button { border: 2px solid transparent; border-radius: 6px; background: none; padding: 4px; cursor: pointer; }
+
+.kratos-dialog--donate .pay-button.is-active { border-color: #51aded; }
+
+.kratos-dialog--donate .pay-button img { height: 32px; }
+
+.kratos-dialog--lightbox { background: #111; color: #eee; }
+
+.kratos-dialog--lightbox .kratos-dialog__head { border-color: #333; }
+
+.kratos-dialog--lightbox .kratos-dialog__close { color: #ccc; }
+
+.kratos-lightbox__body { position: relative; }
+
+.kratos-lightbox__img { display: block; max-width: 90vw; max-height: 80vh; margin: 0 auto; }
+
+.kratos-lightbox__nav {
+	position: absolute;
+	top: 50%;
+	width: 44px;
+	height: 64px;
+	margin-top: -32px;
+	border: 0;
+	background: rgba(0, 0, 0, 0.4);
+	color: #fff;
+	font-size: 32px;
+	cursor: pointer;
+}
+
+.kratos-lightbox__nav.is-prev { left: 0; }
+
+.kratos-lightbox__nav.is-next { right: 0; }
+
+.kratos-post-content p img:not(a img), .kratos-status-post p img:not(a img) { cursor: zoom-in; }

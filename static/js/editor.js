@@ -6,8 +6,10 @@
  * - Adds Bilibili and NetEase Cloud Music variations to the Embed block.
  *
  * Plain ES5 with wp.element so it runs without a build step.
+ * @param wp
+ * @param settings
  */
-( function ( wp, settings ) {
+( function( wp, settings ) {
 	var el = wp.element.createElement;
 	var __ = wp.i18n.__;
 	var addFilter = wp.hooks.addFilter;
@@ -15,7 +17,7 @@
 	var c = wp.components;
 	var languages = ( settings && settings.languages ) || {};
 
-	addFilter( 'blocks.registerBlockType', 'kratos/code-language-attribute', function ( blockSettings, name ) {
+	addFilter( 'blocks.registerBlockType', 'kratos/code-language-attribute', function( blockSettings, name ) {
 		if ( name !== 'core/code' ) {
 			return blockSettings;
 		}
@@ -26,13 +28,13 @@
 		return blockSettings;
 	} );
 
-	var withLanguageControl = wp.compose.createHigherOrderComponent( function ( BlockEdit ) {
-		return function ( props ) {
+	var withLanguageControl = wp.compose.createHigherOrderComponent( function( BlockEdit ) {
+		return function( props ) {
 			if ( props.name !== 'core/code' ) {
 				return el( BlockEdit, props );
 			}
 			var options = [ { label: __( 'Plain text', 'kratos' ), value: '' } ];
-			Object.keys( languages ).forEach( function ( id ) {
+			Object.keys( languages ).forEach( function( id ) {
 				options.push( { label: languages[ id ], value: id } );
 			} );
 			return el(
@@ -49,27 +51,27 @@
 							label: __( 'Language', 'kratos' ),
 							value: props.attributes.kratosLanguage,
 							options: options,
-							onChange: function ( value ) {
+							onChange: function( value ) {
 								props.setAttributes( { kratosLanguage: value } );
 							},
 						} ),
 						props.attributes.kratosLanguage
 							? el( c.ToggleControl, {
-									label: __( 'Line numbers', 'kratos' ),
-									checked: props.attributes.kratosLineNumbers,
-									onChange: function ( value ) {
-										props.setAttributes( { kratosLineNumbers: value } );
-									},
-							  } )
-							: null
-					)
-				)
+								label: __( 'Line numbers', 'kratos' ),
+								checked: props.attributes.kratosLineNumbers,
+								onChange: function( value ) {
+									props.setAttributes( { kratosLineNumbers: value } );
+								},
+							} )
+							: null,
+					),
+				),
 			);
 		};
 	}, 'withKratosLanguageControl' );
 	addFilter( 'editor.BlockEdit', 'kratos/code-language-control', withLanguageControl );
 
-	wp.domReady( function () {
+	wp.domReady( function() {
 		if ( ! wp.blocks.getBlockType( 'core/embed' ) ) {
 			return;
 		}
@@ -81,7 +83,7 @@
 			description: __( 'Embed a Bilibili video.', 'kratos' ),
 			patterns: [ /^https?:\/\/(www\.|m\.)?bilibili\.com\/video\/.+/i ],
 			attributes: { providerNameSlug: 'bilibili', responsive: true },
-			isActive: function ( attrs ) {
+			isActive: function( attrs ) {
 				return attrs.providerNameSlug === 'bilibili';
 			},
 		} );
@@ -93,9 +95,9 @@
 			description: __( 'Embed a NetEase Cloud Music song.', 'kratos' ),
 			patterns: [ /^https?:\/\/(y\.)?music\.163\.com\/.*song\?.*id=\d+/i ],
 			attributes: { providerNameSlug: 'netease-music', responsive: false },
-			isActive: function ( attrs ) {
+			isActive: function( attrs ) {
 				return attrs.providerNameSlug === 'netease-music';
 			},
 		} );
 	} );
-} )( window.wp, window.kratosEditor );
+}( window.wp, window.kratosEditor ) );

@@ -87,6 +87,19 @@ Niche features are now **modules** with on/off switches on a new **Theme Setting
   - Five settings entries had no field type and raised PHP warnings on the settings page.
 - The Theme Tools admin page moved from `inc/live2d/live2d.php` to `inc/theme-tools.php`.
 
+### 3.0.0-dev: Stage 5 Front-end Modernisation and Tooling
+
+The front end no longer depends on jQuery, Bootstrap's JavaScript, or layer.js, and the project has lint and CI.
+
+- **Vanilla JavaScript.** `static/js/kratos.js` and `static/js/pjax.js` are rewritten without jQuery. The OwO emoticon picker is extracted from the old `theme.min.js` into `static/js/owo.js`. `theme.min.js` (OwO, layer, and Bootstrap 3.3.0 JavaScript) and the bundled `jquery.min.js` are removed. jQuery is no longer loaded on normal pages (checked on the home and post pages). Modules that still need it, such as QPlayer, use WordPress's core jQuery.
+- **Behaviour now in plain JS:** likes, share and donate panels, the donate dialog, image lightbox (with arrow keys), offcanvas menu (Escape closes it), search, back to top, sticky sidebar, collapsible headings, tabs, OwO, AJAX comments (replies nest under the parent and the form returns to the bottom), running time, copy notice, snow (respects reduced motion), and PJAX page changes.
+- **Replies and WOW.** The comment form fields animate in with WOW.js. When a reply form opens it is brought into view, so the fields are not left hidden below the fold.
+- **Smaller front-end payload.** Prism CSS and JavaScript load only on pages with code blocks, and the WeChat audio player only on pages with `[wxmusic]`. Bootstrap and Animate.css are kept whole: a PurgeCSS trim measured only about 13% (110 KB to 97 KB) with a broad safelist, because much of the markup comes from WordPress and plugins, so the risk outweighed the saving.
+- **Bilibili lookups on the server.** The commenter's Bilibili avatar, pendant and level are looked up by the server from the UID (cached for a day). The browser no longer supplies them.
+- **Tooling.** `composer.json` and `phpcs.xml.dist` run the WordPress coding standards and PHP 8.0+ compatibility checks on the files this work created or rewrote. `package.json` and `.eslintrc.json` / `.stylelintrc.json` run ESLint and stylelint through `@wordpress/scripts`. `.github/workflows/ci.yml` runs the PHP matrix (8.1 to 8.3), the whole-repo syntax check, and both JavaScript and CSS lint on each push and pull request.
+- **Lint policy.** The gate is errors only. Legacy style idioms (for example, the UA parser's assignments in conditions) are excluded per file in `phpcs.xml.dist`, with reasons. Stylistic ESLint rules are warnings. Legacy files outside this scope (`inc/myfunction.php`, `inc/avatar-picker.php`, bundled plugins) are not gated yet; they are the next cleanup.
+- **Version** is `3.0.0-dev.5`.
+
 ## Version and Commit History
 
 | Commit Hash | Date | Author | Description |

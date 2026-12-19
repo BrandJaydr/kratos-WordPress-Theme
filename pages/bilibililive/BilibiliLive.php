@@ -139,3 +139,49 @@ function kratos_bilibili_profile() {
 	}
 	return $profile;
 }
+
+/**
+ * Public Bilibili profile of a commenter (avatar, pendant, level), cached
+ * for a day. Used by the Bilibili UID field in the comment form.
+ *
+ * @param int $uid Bilibili user ID.
+ * @return array{face:string,pendant:string,level:int}
+ */
+function kratos_bilibili_commenter( $uid ) {
+	$uid     = absint( $uid );
+	$empty   = array( 'face' => '', 'pendant' => '', 'level' => 0 );
+	if ( ! $uid ) {
+		return $empty;
+	}
+	$key     = 'kratos_bili_commenter_' . $uid;
+	$profile = get_transient( $key );
+	if ( is_array( $profile ) ) {
+		return wp_parse_args( $profile, $empty );
+	}
+	$profile  = $empty;
+	$response = wp_safe_remote_get(
+		add_query_arg( array( 'mid' => $uid ), 'https://api.bilibili.com/x/web-interface/card' ),
+		array(
+			'timeout'    => 4,
+			'user-agent' => 'Mozilla/5.0 (compatible; Kratos WordPress theme)',
+			'headers'    => array( 'Referer' => 'https://www.bilibili.com/' ),
+		)
+	);
+	if ( ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response ) ) {
+		$json = json_decode( wp_remote_retrieve_body( $response ), true );
+		$card = isset( $json['data']['card'] ) && is_array( $json['data']['card'] ) ? $json['data']['card'] : array();
+		$https = function ( $url ) {
+			$url  = esc_url_raw( preg_replace( '#^(https?:)?//#i', 'https://', (string) $url ) );
+			$host = (string) wp_parse_url( $url, PHP_URL_HOST );
+			// Only Bilibili-hosted images.
+			return preg_match( '/(^|\.)(hdslb\.com|bilibili\.com)$/i', $host ) ? $url : '';
+		};
+		$profile = array(
+			'face'    => $https( $card['face'] ?? '' ),
+			'pendant' => $https( $card['pendant']['image'] ?? '' ),
+			'level'   => min( 6, absint( $card['level_info']['current_level'] ?? 0 ) ),
+		);
+	}
+	set_transient( $key, $profile, $profile['face'] ? DAY_IN_SECONDS : HOUR_IN_SECONDS );
+	return $profile;
+}

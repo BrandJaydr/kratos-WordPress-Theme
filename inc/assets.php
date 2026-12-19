@@ -2,6 +2,8 @@
 /**
  * Front-end styles and scripts.
  *
+ * @package Kratos
+ *
  * Every stylesheet and script the theme uses is registered here, so
  * templates print no <link> or <script> tags of their own, caching and
  * optimisation plugins see everything, and child themes can dequeue any
@@ -83,7 +85,11 @@ function kratos_dynamic_css() {
 	}
 
 	$body = '';
-	foreach ( array( 'site_font_family' => 'font-family', 'site_font_size' => 'font-size', 'site_line_height' => 'line-height' ) as $option => $property ) {
+	foreach ( array(
+		'site_font_family' => 'font-family',
+		'site_font_size'   => 'font-size',
+		'site_line_height' => 'line-height',
+	) as $option => $property ) {
 		$value = trim( (string) kratos_option( $option ) );
 		// Allow font names, quotes, commas and units; never braces or semicolons.
 		if ( '' !== $value && preg_match( '/^[\w\s,\'".%-]+$/u', $value ) ) {
@@ -151,7 +157,7 @@ function kratos_enqueue_assets() {
 	$fa = kratos_option( 'fa_url' ) ? esc_url_raw( kratos_option( 'fa_url' ) ) : $uri . '/static/css/font-awesome.min.css';
 	wp_enqueue_style( 'fontawe', $fa, array(), '4.7.0' );
 	if ( $fonts = trim( (string) kratos_option( 'google_fonts' ) ) ) {
-		wp_enqueue_style( 'kratos-fonts', 'https://fonts.googleapis.com/css?family=' . rawurlencode( $fonts ) . '&display=swap', array(), null );
+		wp_enqueue_style( 'kratos-fonts', 'https://fonts.googleapis.com/css?family=' . rawurlencode( $fonts ) . '&display=swap', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- External font URL, versioned by Google.
 	}
 	wp_enqueue_style( 'kratos-bilibili', $uri . '/pages/bilibililive/style/style.css', $base, $ver );
 	if ( kratos_is_bibo() ) {
@@ -159,7 +165,10 @@ function kratos_enqueue_assets() {
 	}
 	wp_enqueue_style( 'kratos', $uri . '/static/css/kratos.min.css', $base, $ver );
 	wp_enqueue_style( 'kratos-layout', $uri . '/static/css/kratos-layout.css', array( 'kratos' ), $ver );
-	wp_enqueue_style( 'prism', $uri . '/static/css/prism.css', array(), $ver );
+	$needs_code = kratos_content_needs( 'code' );
+	if ( $needs_code ) {
+		wp_enqueue_style( 'prism', $uri . '/static/css/prism.css', array(), $ver );
+	}
 	if ( kratos_option( 'animal_load' ) ) {
 		wp_enqueue_style( 'animate', $uri . '/static/css/animate.min.css', array(), '3.5.2' );
 	}
@@ -168,20 +177,27 @@ function kratos_enqueue_assets() {
 	}
 	wp_add_inline_style( 'kratos-layout', kratos_dynamic_css() );
 
-	// Scripts. The theme still uses jQuery's global $; see inc/core.php history.
+	// Scripts. The theme's own scripts are plain JavaScript. jQuery (handle
+	// "theme-jq", with a global $ alias) is only loaded by features that still
+	// need it: the [wxmusic] player, Live2D, QPlayer and third-party plugins.
 	if ( kratos_option( 'jq_url' ) ) {
-		wp_enqueue_script( 'theme-jq', esc_url_raw( kratos_option( 'jq_url' ) ), array(), null );
+		wp_register_script( 'theme-jq', esc_url_raw( kratos_option( 'jq_url' ) ), array(), null, array( 'in_footer' => true ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Admin-chosen external CDN URL.
 	} else {
-		wp_register_script( 'theme-jq', false, array( 'jquery' ), $ver );
-		wp_enqueue_script( 'theme-jq' );
+		wp_register_script( 'theme-jq', false, array( 'jquery' ), $ver, array( 'in_footer' => true ) );
 		wp_add_inline_script( 'jquery-core', 'window.$=window.jQuery;' );
 	}
 	// Theme scripts touch the DOM as soon as they run, so they load at the end of <body>.
-	wp_enqueue_script( 'theme', $uri . '/static/js/theme.min.js', array( 'theme-jq' ), $ver, array( 'in_footer' => true ) );
-	wp_enqueue_script( 'kratos', $uri . '/static/js/kratos.js', array( 'theme-jq', 'theme' ), $ver, array( 'in_footer' => true ) );
-	wp_enqueue_script( 'prism', $uri . '/static/js/prism.js', array(), $ver, array( 'in_footer' => true ) );
-	wp_enqueue_script( 'weixin-audio', $uri . '/static/js/weixinAudio.js', array( 'theme-jq' ), $ver, array( 'in_footer' => true ) );
-	$extras_deps = array( 'theme-jq', 'weixin-audio', 'prism' );
+	wp_enqueue_script( 'owo', $uri . '/static/js/owo.js', array(), '1.0.2', array( 'in_footer' => true ) );
+	wp_enqueue_script( 'kratos', $uri . '/static/js/kratos.js', array( 'owo' ), $ver, array( 'in_footer' => true ) );
+	$extras_deps = array();
+	if ( $needs_code ) {
+		wp_enqueue_script( 'prism', $uri . '/static/js/prism.js', array(), $ver, array( 'in_footer' => true ) );
+		$extras_deps[] = 'prism';
+	}
+	if ( kratos_content_needs( 'wxmusic' ) ) {
+		wp_enqueue_script( 'weixin-audio', $uri . '/static/js/weixinAudio.js', array( 'theme-jq' ), $ver, array( 'in_footer' => true ) );
+		$extras_deps[] = 'weixin-audio';
+	}
 	if ( kratos_option( 'animal_load' ) ) {
 		wp_enqueue_script( 'wow', $uri . '/static/js/wow.min.js', array(), '1.1.2', array( 'in_footer' => true ) );
 		$extras_deps[] = 'wow';
@@ -256,6 +272,42 @@ function kratos_print_custom_scripts() {
 	}
 }
 add_action( 'wp_footer', 'kratos_print_custom_scripts', 100 );
+
+/**
+ * Whether the posts on the current page use a feature that needs extra
+ * assets, so Prism (365 KB) and the WeChat audio player only load where
+ * they are used. With PJAX on, a page that needs assets the current page
+ * lacks is loaded in full, so nothing breaks.
+ *
+ * @param string $feature 'code' or 'wxmusic'.
+ * @return bool
+ */
+function kratos_content_needs( $feature ) {
+	static $cache = array();
+	if ( isset( $cache[ $feature ] ) ) {
+		return $cache[ $feature ];
+	}
+	global $wp_query;
+	$needs = false;
+	$posts = ( $wp_query instanceof WP_Query && is_array( $wp_query->posts ) ) ? $wp_query->posts : array();
+	foreach ( $posts as $post ) {
+		if ( ! $post instanceof WP_Post ) {
+			continue;
+		}
+		$content = (string) $post->post_content;
+		if ( 'code' === $feature ) {
+			$needs = false !== stripos( $content, '<pre' ) || false !== stripos( $content, '<code' )
+				|| has_shortcode( $content, 'highlight' ) || has_shortcode( $content, 'block' );
+		} elseif ( 'wxmusic' === $feature ) {
+			$needs = has_shortcode( $content, 'wxmusic' );
+		}
+		if ( $needs ) {
+			break;
+		}
+	}
+	$cache[ $feature ] = (bool) apply_filters( 'kratos_content_needs', $needs, $feature );
+	return $cache[ $feature ];
+}
 
 /**
  * URL of the comment emoji picker data.

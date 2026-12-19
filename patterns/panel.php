@@ -5,7 +5,10 @@
  * Categories: kratos, text
  * Keywords: panel, box, infobox
  * Description: A bordered panel with a title bar. Change the colour under Styles.
+ *
+ * @package Kratos
  */
+
 ?>
 <!-- wp:group {"className":"is-style-kratos-panel-info","layout":{"type":"constrained"}} -->
 <div class="wp-block-group is-style-kratos-panel-info"><!-- wp:heading {"level":3} -->

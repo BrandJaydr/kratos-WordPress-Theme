@@ -97,7 +97,7 @@ function local_random_avatar( $avatar, $id_or_email, $size, $default, $alt) {
         $hang = esc_url(get_comment_meta($comment_ID, 'hang', true));
         $uid = absint(get_comment_meta($comment_ID, 'uid', true));
         $level = min(6, absint(get_comment_meta($comment_ID, 'level', true)));
-        if ($uid) {
+        if ($uid && $photo) {
             return '<div class="entry-header pull-left"><a bilibili="" href="https://space.bilibili.com/'.$uid.'/dynamic" target="_blank" rel="nofollow noopener" class="user-head c-pointer" style="background-image: url(\''.$photo.'\'); border-radius: 50%;" data-userinfo-popup-inited="true"><div class="user-decorator" style="background-image: url(\''.$hang.'\');"></div></a><a href="https://www.bilibili.com/blackboard/help.html" target="_blank" rel="nofollow noopener" lvl="'.$level.'" class="h-level m-level"></a></div>';
         }
     }
@@ -286,21 +286,16 @@ function most_hot_posts($days=30,$nums=5){
 //Store data
 add_action('wp_insert_comment','wp_insert_weibo',10,2);
 function wp_insert_weibo($comment_ID,$commmentdata) {
+    if(!kratos_module_active('bilibili') || !function_exists('kratos_bilibili_commenter')) return;
     $uid = absint(kratos_request_text('uid','post'));
     if(!$uid) return;
-    $bilibiliphoto = esc_url_raw(kratos_request_text('photo','post'));
-    $avatarshang = esc_url_raw(kratos_request_text('hang','post'));
-    $level = min(6,absint(kratos_request_text('level','post')));
-    // Only Bilibili-hosted images may be used for the comment avatar and pendant.
-    foreach(array('bilibiliphoto','avatarshang') as $var){
-        $host = wp_parse_url($$var,PHP_URL_HOST);
-        if($$var && (!$host || !preg_match('/(^|\.)(hdslb\.com|bilibili\.com)$/i',$host))) $$var = '';
-    }
+    // Look the profile up on the server. The browser used to send the avatar
+    // URLs itself, fetched from a third-party API that no longer exists.
+    $profile = kratos_bilibili_commenter($uid);
     update_comment_meta($comment_ID,'uid',$uid);
-//    update_comment_meta($comment_ID,'nickname',$nickname);
-    update_comment_meta($comment_ID,'photo',$bilibiliphoto);
-    update_comment_meta($comment_ID,'hang',$avatarshang);
-    update_comment_meta($comment_ID,'level',$level);
+    update_comment_meta($comment_ID,'photo',$profile['face']);
+    update_comment_meta($comment_ID,'hang',$profile['pendant']);
+    update_comment_meta($comment_ID,'level',$profile['level']);
 }
 //Show UID in background
 add_filter( 'manage_edit-comments_columns', 'my_comments_columns' );

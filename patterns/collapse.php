@@ -5,7 +5,10 @@
  * Categories: kratos, text
  * Keywords: accordion, collapse, faq, details
  * Description: Click-to-expand sections, useful for FAQs or long notes.
+ *
+ * @package Kratos
  */
+
 ?>
 <!-- wp:details {"className":"is-style-kratos-collapse"} -->
 <details class="wp-block-details is-style-kratos-collapse"><summary><?php esc_html_e( 'First question', 'kratos' ); ?></summary><!-- wp:paragraph {"placeholder":"Type / to add a hidden block"} -->

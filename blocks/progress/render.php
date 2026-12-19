@@ -3,12 +3,20 @@
  * Server render for kratos/progress.
  *
  * @var array $attributes Block attributes.
+ *
+ * @package Kratos
  */
 
 defined( 'ABSPATH' ) || exit;
 
 $kratos_value   = max( 0, min( 100, (float) ( $attributes['value'] ?? 0 ) ) );
-$kratos_label   = wp_kses( (string) ( $attributes['label'] ?? '' ), array( 'strong' => array(), 'em' => array() ) );
+$kratos_label   = wp_kses(
+	(string) ( $attributes['label'] ?? '' ),
+	array(
+		'strong' => array(),
+		'em'     => array(),
+	)
+);
 $kratos_classes = 'kratos-progress' . ( ! empty( $attributes['animated'] ) ? ' is-animated' : '' );
 $kratos_shown   = ! isset( $attributes['showValue'] ) || $attributes['showValue'];
 ?>

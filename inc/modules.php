@@ -249,8 +249,8 @@ function kratos_module_template_fallback( $template ) {
 	if ( ! is_page() ) {
 		return $template;
 	}
-	$slug    = get_page_template_slug();
-	$owners  = kratos_module_page_templates();
+	$slug   = get_page_template_slug();
+	$owners = kratos_module_page_templates();
 	if ( isset( $owners[ $slug ] ) && ! kratos_module_active( $owners[ $slug ] ) ) {
 		$fallback = locate_template( 'page.php' );
 		return $fallback ? $fallback : $template;

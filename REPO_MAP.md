@@ -58,7 +58,8 @@ This directory houses the functional "guts" of the theme, organized into logical
 | `smtp.php` | Custom SMTP mailer configuration for reliable email delivery. |
 | `ua.php` | Commenter browser and OS icons (loaded only when that module is on). |
 | `widgets.php` | Definitions for custom sidebar widgets (e.g., about me, social links). |
-| `OwO.json` | Configuration data for the "OwO" emoticon picker. |
+| `OwO.json` | Emoticon picker data (smilies pack, optional; the text-only fallback is `OwO-text.json`). |
+| `OwO-text.json` | Text-only emoticon data, used until the smilies pack is installed. |
 | `buttons/` | **Directory:** JavaScript and assets for custom editor buttons (shortcodes). |
 | `blocks.php` | Block editor support: registers the theme blocks, block styles, pattern category, Bilibili/NetEase embed handlers, the code-block language option and editable template parts. |
 | `assets.php` | Registers and enqueues every front-end style and script, builds the dynamic inline CSS from theme options, and passes settings to JavaScript. |
@@ -95,10 +96,11 @@ Organization of non-PHP assets.
 - **`css/`**: Contains Bootstrap, Animate.css, Prism.js styles, custom login styling, `kratos-layout.css` (styles for the template parts), `kratos-blocks.css` (block styles and theme blocks) and `editor-style.css` (block editor styles).
 - **`fonts/`**: Houses the Font Awesome icon font files.
 - **`js/`**: Core JavaScript files:
-    - `kratos.js`: Primary theme logic and event handlers.
+    - `kratos.js`: Primary theme logic and event handlers, in plain JavaScript with no jQuery, Bootstrap JS or layer.js.
     - `editor.js`: Block editor extensions (code-block language picker, Bilibili and NetEase embed variations).
     - `kratos-extras.js`: Table of contents, title swap, click words and plugin initialisation (re-run after PJAX loads).
-    - `pjax.js`: Handles fast, no-refresh page transitions.
+    - `pjax.js`: Handles fast, no-refresh page transitions (vanilla JS; falls back to a full load when a page needs scripts or styles not yet on the page).
+    - `owo.js`: The OwO emoticon picker (v1.0.2), loaded on every page that has comments.
     - `prism.js`: Lightweight code highlighting for the frontend.
     - `wow.min.js`: Triggers CSS animations on scroll.
     - `weixinAudio.js`: Audio player library used for WeChat-style voice posts.

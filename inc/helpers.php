@@ -146,7 +146,7 @@ function kratos_layout( $context = 'home' ) {
 		'page' => 'page_side_bar',
 		'post' => 'side_bar',
 	);
-	$layout = is_singular() ? get_post_meta( get_queried_object_id(), '_kratos_page_layout', true ) : '';
+	$layout  = is_singular() ? get_post_meta( get_queried_object_id(), '_kratos_page_layout', true ) : '';
 	if ( ! in_array( $layout, $allowed, true ) ) {
 		$layout = kratos_option( $options[ $context ] ?? 'home_side_bar' );
 	}
@@ -244,7 +244,7 @@ function kratos_menu_fallback( $args ) {
 		esc_attr( $args['container_id'] ),
 		esc_attr( $args['menu_id'] ),
 		esc_attr( $args['menu_class'] ),
-		$pages, // Markup from wp_list_pages().
+		wp_kses_post( $pages ), // Core wp_list_pages() markup.
 		is_front_page() ? 'current-menu-item' : '',
 		esc_url( home_url( '/' ) ),
 		esc_html__( 'Home', 'kratos' )

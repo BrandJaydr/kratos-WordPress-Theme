@@ -5,7 +5,10 @@
  * Categories: kratos, call-to-action
  * Keywords: download, button, file, cloud
  * Description: Rounded download buttons. Set each link in the toolbar.
+ *
+ * @package Kratos
  */
+
 ?>
 <!-- wp:buttons -->
 <div class="wp-block-buttons"><!-- wp:button {"className":"is-style-kratos-download"} -->

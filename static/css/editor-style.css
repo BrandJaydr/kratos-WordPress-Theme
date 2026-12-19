@@ -5,9 +5,11 @@ body {
 	line-height: 1.8;
 	color: #333;
 }
+
 a {
 	color: #00a2ff;
 }
+
 pre {
 	background: #2d2d2d;
 	color: #ccc;
@@ -15,6 +17,7 @@ pre {
 	border-radius: 4px;
 	overflow: auto;
 }
+
 blockquote {
 	border-left: 4px solid #ddd;
 	padding-left: 1em;

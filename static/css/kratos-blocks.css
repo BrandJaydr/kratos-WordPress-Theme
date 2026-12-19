@@ -23,9 +23,13 @@
 	background: color-mix(in srgb, var(--kratos-tone) 12%, #fff);
 	color: #333;
 }
+
 .wp-block-group.is-style-kratos-notice-success { --kratos-tone: var(--kratos-success); }
+
 .wp-block-group.is-style-kratos-notice-danger { --kratos-tone: var(--kratos-danger); }
+
 .wp-block-group[class*="is-style-kratos-notice-"] > :first-child { margin-top: 0; }
+
 .wp-block-group[class*="is-style-kratos-notice-"] > :last-child { margin-bottom: 0; }
 
 /* Panels: [successbox] [infobox] [dangerbox]. The first heading is the title. */
@@ -37,8 +41,11 @@
 	border-radius: var(--kratos-radius);
 	overflow: hidden;
 }
+
 .wp-block-group.is-style-kratos-panel-success { --kratos-tone: var(--kratos-success); }
+
 .wp-block-group.is-style-kratos-panel-danger { --kratos-tone: var(--kratos-danger); }
+
 /* !important beats the constrained layout's "margin-inline: auto !important". */
 .wp-block-group[class*="is-style-kratos-panel-"] > .wp-block-heading:first-child {
 	max-width: none;
@@ -49,6 +56,7 @@
 	border-bottom: 1px solid color-mix(in srgb, var(--kratos-tone) 45%, #fff);
 	color: color-mix(in srgb, var(--kratos-tone) 70%, #000);
 }
+
 .wp-block-group[class*="is-style-kratos-panel-"] > :last-child { margin-bottom: 0; }
 
 /* Card */
@@ -66,6 +74,7 @@
 	padding: 4px 0 6px 14px;
 	border-bottom: 1px solid #eee;
 }
+
 .wp-block-heading.is-style-kratos-title::before {
 	content: "";
 	position: absolute;
@@ -87,14 +96,16 @@
 	border-radius: 999px;
 	padding: 0.6em 1.4em;
 }
+
 .wp-block-button.is-style-kratos-download .wp-block-button__link::before {
 	content: "";
 	width: 1em;
 	height: 1em;
-	background: currentColor;
+	background: currentcolor;
 	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v11m0 0 4-4m-4 4-4-4M4 17v3h16v-3' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v11m0 0 4-4m-4 4-4-4M4 17v3h16v-3' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+
 .wp-block-button.is-style-kratos-download .wp-block-button__link:hover {
 	filter: brightness(0.92);
 }
@@ -106,13 +117,16 @@
 	border-radius: var(--kratos-radius);
 	background: #fff;
 }
+
 .wp-block-details.is-style-kratos-collapse > summary {
 	padding: 10px 14px;
 	cursor: pointer;
 	font-weight: 600;
 	list-style: none;
 }
+
 .wp-block-details.is-style-kratos-collapse > summary::-webkit-details-marker { display: none; }
+
 .wp-block-details.is-style-kratos-collapse > summary::before {
 	content: "+";
 	display: inline-block;
@@ -120,8 +134,11 @@
 	color: var(--kratos-primary);
 	font-weight: 700;
 }
+
 .wp-block-details.is-style-kratos-collapse[open] > summary::before { content: "\2212"; }
+
 .wp-block-details.is-style-kratos-collapse[open] > summary { border-bottom: 1px solid #eee; }
+
 .wp-block-details.is-style-kratos-collapse > :not(summary) { margin-left: 14px; margin-right: 14px; }
 
 /* Image */
@@ -138,16 +155,20 @@
 	border-radius: var(--kratos-radius);
 	background: color-mix(in srgb, var(--kratos-primary) 6%, #fff);
 }
+
 .kratos-reply-gate__label {
 	margin-bottom: 0.5em;
 	font-size: 0.85em;
 	color: #777;
 }
+
 .kratos-reply-gate__notice { margin: 0; }
+
 .kratos-reply-gate > :last-child { margin-bottom: 0; }
 
 /* Progress block */
 .kratos-progress { margin-bottom: 1.25em; }
+
 .kratos-progress__head {
 	display: flex;
 	justify-content: space-between;
@@ -155,28 +176,36 @@
 	margin-bottom: 4px;
 	font-size: 0.9em;
 }
+
 .kratos-progress__track {
 	height: 12px;
 	border-radius: 999px;
 	background: #e9ecef;
 	overflow: hidden;
 }
+
 .kratos-progress__bar {
 	height: 100%;
 	border-radius: inherit;
 	background-color: var(--kratos-primary);
 	transition: width 0.4s ease;
 }
+
 .kratos-progress.is-animated .kratos-progress__bar {
 	background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.2) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0.2) 75%, transparent 75%, transparent);
 	background-size: 16px 16px;
 	animation: kratos-progress-stripes 1s linear infinite;
 }
+
 @keyframes kratos-progress-stripes {
+
 	from { background-position: 16px 0; }
+
 	to { background-position: 0 0; }
 }
+
 @media (prefers-reduced-motion: reduce) {
+
 	.kratos-progress.is-animated .kratos-progress__bar { animation: none; }
 }
 
@@ -186,6 +215,7 @@
 	width: 100%;
 	aspect-ratio: 16 / 9;
 }
+
 .kratos-video-embed iframe {
 	position: absolute;
 	inset: 0;
@@ -193,6 +223,7 @@
 	height: 100%;
 	border: 0;
 }
+
 .kratos-music-embed {
 	width: 100%;
 	border: 0;
@@ -200,4 +231,5 @@
 
 /* Editable block template parts */
 .kratos-block-part { margin: 0 auto; }
+
 .kratos-block-part-before-footer { padding: 24px 15px; }

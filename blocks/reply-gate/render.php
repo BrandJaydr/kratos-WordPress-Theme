@@ -5,6 +5,8 @@
  * @var array    $attributes Block attributes.
  * @var string   $content    Rendered inner blocks.
  * @var WP_Block $block      Block instance.
+ *
+ * @package Kratos
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -38,5 +40,13 @@ if ( is_user_logged_in() ) {
 printf(
 	'<div %1$s><p class="kratos-reply-gate__notice">%2$s</p></div>',
 	$kratos_wrapper, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by get_block_wrapper_attributes().
-	wp_kses( $kratos_message, array( 'a' => array( 'href' => true, 'rel' => true ) ) )
+	wp_kses(
+		$kratos_message,
+		array(
+			'a' => array(
+				'href' => true,
+				'rel'  => true,
+			),
+		)
+	)
 );

@@ -1,0 +1,15 @@
+{
+	"root": true,
+	"extends": [ "plugin:@wordpress/eslint-plugin/es5" ],
+	"env": { "browser": true, "es2017": true },
+	"globals": { "wp": "readonly", "xb": "readonly", "jQuery": "readonly" },
+	"rules": {
+		"vars-on-top": "warn",
+		"no-unused-expressions": "warn",
+		"no-mixed-operators": "warn",
+		"no-shadow": "warn",
+		"no-nested-ternary": "warn",
+		"no-console": "warn",
+		"jsdoc/require-param-type": "warn"
+	}
+}

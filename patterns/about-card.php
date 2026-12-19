@@ -5,7 +5,10 @@
  * Categories: kratos, about
  * Keywords: about, profile, bio, author
  * Description: Avatar, short bio and social links in a card.
+ *
+ * @package Kratos
  */
+
 ?>
 <!-- wp:group {"className":"is-style-kratos-card","layout":{"type":"constrained"}} -->
 <div class="wp-block-group is-style-kratos-card"><!-- wp:media-text {"mediaType":"image","mediaWidth":30,"verticalAlignment":"center","imageFill":false} -->

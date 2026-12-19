@@ -5,7 +5,7 @@
  * @package Kratos
  */
 
-define( 'KRATOS_VERSION', '3.0.0-dev.4' );
+define( 'KRATOS_VERSION', '3.0.0-dev.5' );
 
 $kratos_includes = array(
 	'inc/helpers.php',

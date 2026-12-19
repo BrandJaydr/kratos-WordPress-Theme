@@ -1,0 +1,16 @@
+{
+	"name": "kratos-wordpress-theme",
+	"version": "3.0.0-dev.5",
+	"private": true,
+	"description": "Developer tooling for the Kratos WordPress theme.",
+	"license": "GPL-2.0-or-later",
+	"scripts": {
+		"lint:js": "wp-scripts lint-js static/js/kratos.js static/js/pjax.js static/js/owo.js static/js/editor.js blocks/progress/index.js blocks/reply-gate/index.js --config .eslintrc.json",
+		"lint:style": "wp-scripts lint-style 'static/css/kratos-blocks.css' 'static/css/kratos-layout.css' 'static/css/editor-style.css'",
+		"lint": "npm run lint:js && npm run lint:style",
+		"lint:php": "composer run lint"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^30.0.0"
+	}
+}

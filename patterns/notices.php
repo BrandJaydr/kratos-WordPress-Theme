@@ -5,7 +5,10 @@
  * Categories: kratos, text
  * Keywords: alert, notice, success, info, danger
  * Description: Coloured notice bars. Use one and delete the others.
+ *
+ * @package Kratos
  */
+
 ?>
 <!-- wp:group {"className":"is-style-kratos-notice-success","layout":{"type":"constrained"}} -->
 <div class="wp-block-group is-style-kratos-notice-success"><!-- wp:paragraph -->

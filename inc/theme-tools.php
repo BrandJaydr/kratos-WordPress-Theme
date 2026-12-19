@@ -59,7 +59,7 @@ function kratos_install_image_pack( $url, $dest ) {
 	}
 	wp_mkdir_p( $dest );
 	$written = 0;
-	for ( $i = 0; $i < $zip->numFiles; $i++ ) {
+	for ( $i = 0; $i < $zip->numFiles; $i++ ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.PropertyNotSnakeCase -- ZipArchive property.
 		$name = (string) $zip->getNameIndex( $i );
 		if ( ! preg_match( '/\.(png|jpe?g|gif|webp)$/i', $name ) ) {
 			continue; // Never extract scripts, PHP or anything else.
@@ -100,7 +100,7 @@ function kratos_tools_can_edit_js() {
  * @return array[] Notices as [ type, message ].
  */
 function kratos_tools_handle_post() {
-	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || empty( $_POST['kratos_tool'] ) ) {
+	if ( 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) || empty( $_POST['kratos_tool'] ) ) {
 		return array();
 	}
 	check_admin_referer( 'kratos_tools' );
@@ -117,7 +117,7 @@ function kratos_tools_handle_post() {
 				break;
 			}
 			$js = isset( $_POST['live2d-setting'] ) ? wp_unslash( $_POST['live2d-setting'] ) : ''; // phpcs:ignore -- raw JavaScript by a user with unfiltered_html + edit_themes
-			$ok = false !== file_put_contents( get_template_directory() . '/inc/live2d/waifu-tips.js', $js ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			$ok        = false !== file_put_contents( get_template_directory() . '/inc/live2d/waifu-tips.js', $js ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			$notices[] = $ok ? array( 'success', 'Live2D settings saved (clear any page cache for them to take effect).' ) : array( 'error', 'Could not write waifu-tips.js. Check file permissions.' );
 			break;
 
@@ -195,7 +195,7 @@ function live2d_option_page() {
 						<td><?php echo esc_html( $app['name'] ); ?></td>
 						<td><a href="<?php echo esc_url( $app['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $app['url'] ); ?></a></td>
 						<td><?php echo esc_html( $app['intro'] ); ?></td>
-						<td><?php if ( $app['avatar'] ) : ?><img src="<?php echo esc_url( $app['avatar'] ); ?>" alt="" width="32" height="32" referrerpolicy="no-referrer"><?php endif; ?></td>
+						<td><?php echo $app['avatar'] ? '<img src="' . esc_url( $app['avatar'] ) . '" alt="" width="32" height="32" referrerpolicy="no-referrer">' : ''; ?></td>
 						<td><?php echo esc_html( $app['email'] ); ?></td>
 						<td>
 							<form method="post" action="<?php echo esc_url( $action ); ?>" style="display:inline">
