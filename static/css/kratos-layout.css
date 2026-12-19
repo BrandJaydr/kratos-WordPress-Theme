@@ -1,0 +1,171 @@
+/* Kratos 3: layout helpers that replace inline styles in the templates. */
+
+.screen-reader-text {
+	border: 0;
+	clip: rect(1px, 1px, 1px, 1px);
+	clip-path: inset(50%);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	padding: 0;
+	position: absolute !important;
+	width: 1px;
+	word-wrap: normal !important;
+}
+.skip-link:focus {
+	clip: auto;
+	clip-path: none;
+	height: auto;
+	width: auto;
+	left: 6px;
+	top: 7px;
+	z-index: 100000;
+	padding: 15px 23px 14px;
+	background: #fff;
+	color: #21759b;
+	font-weight: 700;
+	text-decoration: none;
+	box-shadow: 0 0 2px 2px rgba(0, 0, 0, .6);
+}
+
+/* Post body text. */
+.kratos-entry-content-new p {
+	word-wrap: break-word;
+	word-break: break-word;
+	white-space: normal;
+	line-height: 1.6;
+	letter-spacing: .5px;
+}
+
+/* Footer Bilibili icon (was an inline style). */
+.kratos-bilibili-icon {
+	height: 30px;
+	top: -9px;
+	position: relative;
+	left: -4px;
+}
+
+/* Bibo layout. */
+body.kratos-bibo-body {
+	background: #d4d5e0 url(../../pages/bilibililive/images/body_repeat.png) repeat-x center 0;
+}
+body.kratos-bibo-body #aside-user strong,
+body.kratos-bibo-body #aside-user .text-muted {
+	color: #848484;
+}
+.kratos-bibo {
+	padding-top: 50px;
+	background-color: #fff;
+	background-repeat: no-repeat;
+	background-position: top center;
+	background-attachment: fixed;
+	background-size: 100%;
+}
+#loop.kratos-bibo-full {
+	width: 100%;
+}
+.kratos-bibo-full #main {
+	min-height: 514px;
+}
+.kratos-bibo-pager {
+	display: flex;
+	justify-content: space-between;
+	gap: 4%;
+}
+.kratos-bibo-pager .btn {
+	border-radius: 5px;
+	width: 100%;
+}
+.kratos-bibo-pager a {
+	flex: 0 0 48%;
+}
+
+/* Core block alignment inside the post column. */
+.kratos-post-content .alignwide,
+.kratos-post-content .alignfull {
+	max-width: 100%;
+}
+.kratos-post-content .wp-block-image img,
+.kratos-post-content img {
+	max-width: 100%;
+	height: auto;
+}
+
+/* 404 page. */
+.kratos-404 {
+	text-align: center;
+	padding: 60px 20px;
+}
+.kratos-404 .kratos-404-code {
+	font-size: 120px;
+	line-height: 1;
+	margin: 0;
+	font-weight: 400;
+}
+.kratos-404 .search-form {
+	max-width: 360px;
+	margin: 20px auto 0;
+}
+
+/* Status-format cards (were inline styles). */
+.kratos-status,
+article.post.kratos-status {
+	border-radius: 15px;
+}
+.kratos-status .status-webo .item-diary:first-child {
+	border-bottom-left-radius: 15px;
+}
+.kratos-status .status-webo .item-diary:last-child {
+	border-right: 0;
+	border-bottom-right-radius: 15px;
+}
+.kratos-bibo-body .kratos-status .status-webo .item-diary {
+	width: 49.9%;
+}
+
+.kratos-sticky-label {
+	font-size: 25px;
+	color: #f00;
+}
+.status-webo .state .kratos-last {
+	border-right: 0;
+}
+
+/* Friend-link application form. */
+.link-apply summary {
+	border-radius: 4px;
+	margin-bottom: 15px;
+}
+.kratos-link-form {
+	text-align: center;
+}
+.kratos-link-form .btn {
+	border-radius: 10px;
+	margin-top: 10px;
+}
+.kratos-hp {
+	position: absolute;
+	left: -9999px;
+}
+
+/* Archives page. */
+.kratos-timeline {
+	list-style: none;
+	padding-left: 0;
+}
+#archives .title-h2 {
+	font-size: 18pt;
+}
+
+.kratos-bibo-emoji {
+	height: 30px;
+	width: 30px;
+	display: inline;
+}
+
+/* Table of contents links. */
+#index-ul li a {
+	color: inherit;
+	display: block;
+	text-decoration: none;
+}

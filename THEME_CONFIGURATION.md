@@ -19,7 +19,7 @@ This tab governs the foundational settings and global appearance of your website
 | **Mobile Background** | `openphoneimg` | Checkbox | Toggle a separate mobile background. | Activates a `@media` query in `header.php`. | Keep disabled unless you have a portrait-specific image. |
 | **Mobile Background Image**| `phone_img` | Upload | Background image for mobile devices. | Applied on mobile screens when `openphoneimg` is active. | Use a vertical/portrait image for best fit. |
 | **Homepage Layout** | `home_side_bar` | Images | Choose the sidebar position for the home. | Changes grid classes in `index.php`. | 'Right Sidebar' is the most common for blogs. |
-| **Post List Layout** | `list_layout` | Images | Choose the style of the post archive. | Influences `inc/content-templates/content.php`. | 'New Layout' uses large images and a modern card style. |
+| **Post List Layout** | `list_layout` | Images | Choose the style of the post archive. | Influences `template-parts/content/content.php`. | 'New Layout' uses large images and a modern card style. |
 | **Excerpt Length** | `w_num` | Text | Number of characters in post summaries. | Used by `showSummary()` in `inc/myfunction.php`. | 110 is standard for Chinese; use 40-60 for English. |
 | **Category/Tag Info** | `show_head_cat/tag`| Checkbox | Show titles at top of archive pages. | Injected into `index.php` archive headers. | Good for UX; helps users know where they are. |
 | **Local Avatar** | `lo_ava` | Checkbox | Let users upload avatars to your server. | Adds an upload field to the User Profile page. | Disable if you want to save server disk space. |

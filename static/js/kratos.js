@@ -2,7 +2,8 @@
 (function(){
     'use strict';
     var shareMenu = function(){
-        $(document).on('click','.Share',function(){
+        $(document).on('click','.Share',function(e){
+            e.preventDefault();
             $('.share-wrap').fadeToggle('slow');
         });
     }
@@ -174,7 +175,8 @@
         });
     }
     var donateConfig = function(){
-        $(document).on('click','.Donate',function(){
+        $(document).on('click','.Donate',function(e){
+            e.preventDefault();
             layer.open({
                 type:1,
                 area:['300px', '370px'],
@@ -196,7 +198,7 @@
                 logo:'OωO Emoji',
                 container:document.getElementsByClassName('OwO')[0],
                 target:document.getElementsByClassName('OwO')[0],
-                api:xb.thome+'/inc/OwO.json',
+                api:xb.owoapi || (xb.thome+'/inc/OwO.json'),
                 position:'down',
                 width:'90%',
                 maxHeight:'250px'
@@ -478,10 +480,10 @@ function createtime(){
     if(String(mnum).length==1){mnum = '0'+mnum;}
     seconds = (now-grt)/1000-(24*60*60*dnum)-(60*60*hnum)-(60*mnum);snum = Math.round(seconds);
     if(String(snum).length==1){snum = '0'+snum;}
-    document.getElementById('span_dt_dt').innerHTML = dnum+'d '+hnum+'h '+mnum+'m '+snum+'s';
+    timerElement.innerHTML = dnum+'d '+hnum+'h '+mnum+'m '+snum+'s';
 }
 
-setInterval(createtime, 250);
+if(timerElement && xb.ctime) setInterval(createtime, 250);
 //copy
 if(xb.copy) document.body.oncopy=function(){alert('Content copied. Please abide by the terms of this site!');}
 

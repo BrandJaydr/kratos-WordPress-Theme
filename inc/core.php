@@ -27,6 +27,17 @@ add_filter('optionsframework_menu','kratos_options_menu_filter');
 function kratos_register_nav_menu(){
     register_nav_menus(array('header_menu'=>'Top Menu'));
     add_theme_support('title-tag');
+    add_theme_support('automatic-feed-links');
+    add_theme_support('post-thumbnails');
+    add_theme_support('html5',array('search-form','comment-form','comment-list','gallery','caption','style','script','navigation-widgets'));
+    add_theme_support('custom-logo',array('height'=>60,'width'=>240,'flex-height'=>true,'flex-width'=>true));
+    add_theme_support('responsive-embeds');
+    add_theme_support('align-wide');
+    add_theme_support('wp-block-styles');
+    add_theme_support('editor-styles');
+    add_editor_style('static/css/editor-style.css');
+    add_theme_support('customize-selective-refresh-widgets');
+    load_theme_textdomain('kratos',get_template_directory().'/languages');
 }
 add_action('after_setup_theme','kratos_register_nav_menu');
 //Highlighting the active menu
@@ -101,6 +112,11 @@ function kratos_style_switch(){
         wp_redirect(esc_url_raw($pagelink));
         exit;
     }
+    // Visiting the Bilibili dynamics page switches the visitor to the Bibo layout.
+    if(is_page_template('pages/page-bibo.php')&&kratos_option('bibo_open')&&!(isset($_COOKIE['goto_bibo'])&&'1'===$_COOKIE['goto_bibo'])){
+        setcookie('goto_bibo','1',time()+YEAR_IN_SECONDS,$path,COOKIE_DOMAIN);
+        $_COOKIE['goto_bibo']='1';
+    }
     $on_pagelink = is_singular()&&untrailingslashit(get_permalink())===untrailingslashit($pagelink);
     if(!$on_pagelink&&(is_home()||is_front_page())&&(kratos_option('bibo_gotobibo')||kratos_is_bibo())){
         wp_redirect(esc_url_raw($pagelink));
@@ -109,45 +125,7 @@ function kratos_style_switch(){
 }
 add_action('template_redirect','kratos_style_switch');
 //Load scripts
-function kratos_theme_scripts(){
-    $url2 = get_bloginfo('template_directory');
-    if(kratos_option('fa_url')) $fadir = kratos_option('fa_url'); else $fadir = $url2.'/static/css/font-awesome.min.css';
-    $jqdir = kratos_option('jq_url');
-
-    if(!is_admin()){
-        wp_enqueue_style('fontawe',$fadir,array(),'4.7.0');
-        wp_enqueue_style('kratos',$url2.'/static/css/kratos.min.css',array(),KRATOS_VERSION);
-        if($jqdir){
-            wp_enqueue_script('theme-jq',esc_url_raw($jqdir),array(),null);
-        }else{
-            // Alias of WordPress' bundled jQuery so plugins and the theme share one copy.
-            wp_register_script('theme-jq',false,array('jquery'),KRATOS_VERSION);
-            wp_enqueue_script('theme-jq');
-            // Theme scripts still use the global $ (jQuery's noConflict mode removes it).
-            wp_add_inline_script('jquery-core','window.$=window.jQuery;');
-        }
-        wp_enqueue_script('theme',$url2.'/static/js/theme.min.js',array('theme-jq'),KRATOS_VERSION);
-        wp_enqueue_script('kratos',$url2.'/static/js/kratos.js',array('theme-jq','theme'),KRATOS_VERSION);
-        if(kratos_option('page_pjax')) wp_enqueue_script('pjax',$url2.'/static/js/pjax.js',array(),KRATOS_VERSION);
-    }
-
-    $site_sa_h = 0;
-    if(kratos_option('site_sa')&&!wp_is_mobile()){if(kratos_option('head_mode')=='pic') $site_sa_h = 61; else $site_sa_h = 103;}
-    $d2kratos = array(
-         'thome'=> get_stylesheet_directory_uri(),
-         'ctime'=> kratos_option('createtime'),
-        'alipay'=> kratos_option('alipayqr_url'),
-        'wechat'=> kratos_option('wechatpayqr_url'),
-          'copy'=> kratos_option('copy_notice'),
-      'ajax_url'=> admin_url('admin-ajax.php'),
-         'order'=> get_option('comment_order'),
-           'owo'=> $url2,
-       'site_sh'=> $site_sa_h,
-         'love'=> wp_create_nonce('kratos-love-nonce')
-    );
-    wp_localize_script('kratos','xb',$d2kratos);
-}
-add_action('wp_enqueue_scripts','kratos_theme_scripts');
+//Front-end assets are registered in inc/assets.php.
 //Remove clutter from <head>. Canonical URLs, feed links, REST discovery and oEmbed
 //discovery are deliberately kept: SEO, feed readers and plugins depend on them.
 remove_action('wp_head','wp_generator');

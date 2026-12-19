@@ -30,9 +30,39 @@ function kratos_option( $name, $default = false ) {
         $option_name = preg_replace( "/\W/", "_", strtolower( $option_name ) );
     }
     $options = get_option( $option_name );
-    if ( isset( $options[$name] ) ) {
+    if ( is_array( $options ) && array_key_exists( $name, $options ) ) {
         return $options[$name];
     }
+    // Not saved yet (e.g. a fresh install): use the default declared in options.php.
+    if ( false === $default ) {
+        $defaults = kratos_option_defaults();
+        if ( array_key_exists( $name, $defaults ) ) {
+            return $defaults[$name];
+        }
+    }
     return $default;
+}
+
+/**
+ * Defaults ("std") of every setting declared in options.php, keyed by ID.
+ *
+ * @return array
+ */
+function kratos_option_defaults() {
+    static $defaults = null;
+    if ( null !== $defaults ) {
+        return $defaults;
+    }
+    if ( ! function_exists( 'optionsframework_options' ) ) {
+        return array(); // Too early; don't cache an empty result.
+    }
+    $defaults = array();
+    foreach ( (array) optionsframework_options() as $option ) {
+        if ( isset( $option['id'], $option['std'] ) ) {
+            $defaults[ $option['id'] ] = $option['std'];
+        }
+    }
+    $defaults = apply_filters( 'kratos_option_defaults', $defaults );
+    return $defaults;
 }
 endif;

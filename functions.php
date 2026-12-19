@@ -10,6 +10,8 @@ define( 'KRATOS_VERSION', '3.0.0-dev' );
 $kratos_includes = array(
 	'inc/helpers.php',
 	'inc/core.php',
+	'inc/assets.php',
+	'pages/bilibililive/BilibiliLive.php',
 	'inc/shortcode.php',
 	'inc/imgcfg.php',
 	'inc/post.php',

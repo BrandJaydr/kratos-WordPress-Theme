@@ -33,6 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! class_exists('Tinymce_Advanced') ) :
 
+    #[\AllowDynamicProperties]
     class Tinymce_Advanced {
 
         private $required_wp_version = '5.2';

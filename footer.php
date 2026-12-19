@@ -1,162 +1,67 @@
-</section>
-<footer>
-    <div id="footer"<?php echo ' style="background:rgba('.kratos_option('footer_color').')"'; ?>>
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6 col-md-offset-3 footer-list text-center">
-                    <p class="kratos-social-icons"><?php
-                        echo (!kratos_option('social_weibo'))?'':'<a target="_blank" rel="nofollow" href="'.kratos_option('social_weibo').'"><i class="fa fa-weibo"></i></a>';
-                        echo (!kratos_option('social_tweibo'))?'':'<a target="_blank" rel="nofollow" href="'.kratos_option('social_tweibo').'"><i class="fa fa-tencent-weibo"></i></a>';
-                        echo (!kratos_option('social_mail'))?'':'<a target="_blank" rel="nofollow" href="'.kratos_option('social_mail').'"><i class="fa fa-envelope"></i></a>';
-                        echo (!kratos_option('social_twitter'))?'':'<a target="_blank" rel="nofollow" href="'.kratos_option('social_twitter').'"><i class="fa fa-twitter"></i></a>';
-                        echo (!kratos_option('social_facebook'))?'':'<a target="_blank" rel="nofollow" href="'.kratos_option('social_facebook').'"><i class="fa fa-facebook-official"></i></a>';
-                        echo (!kratos_option('social_linkedin'))?'':'<a target="_blank" rel="nofollow" href="'.kratos_option('social_linkedin').'"><i class="fa fa-linkedin-square"></i></a>';
-                        echo (!kratos_option('social_github'))?'':'<a class="github-tip" target="_blank" rel="nofollow" href="'.kratos_option('social_github').'"><i class="fa fa-github"></i></a>';
-                        echo (!kratos_option('show_rss'))?'':'<a class="rss-tip" title="RSS Subscription" target="_blank" rel="nofollow" href="';
-                        if(kratos_option('show_rss')){ bloginfo('url');
-                            echo '/feed"><i class="fa fa-rss"></i></a>';}
-                        //Bilibili logo
-                        if(kratos_option('social_bilibili'))
-                        {
-                            echo '<a target="_blank" rel="nofollow" href="https://space.bilibili.com/'.kratos_option('social_bilibili').'"><img style="height: 30px;top:-9px;position:relative;left:-4px;" title="bilibili" src="';
-                            bloginfo('template_url');
-                            echo '/static/images/ua/bilibili.png"></a>';
-                        }?>
-
-                    </p>
-                    <p> © <?php echo date('Y'); ?> <a href="<?php echo get_option('home'); ?>"><?php bloginfo('name'); ?></a>. All Rights Reserved.<br>Site has been running cute(✪ω✪) for <span id="span_dt_dt">Loading...</span><br>Theme <a href="https://xiaoyou66.com/%e6%9c%ac%e7%ab%99%e4%b8%bb%e9%a2%98%e6%ad%a3%e5%bc%8f%e5%bc%80%e6%ba%90%ef%bc%81/" target="_blank" rel="nofollow">Kratos</a> Made by <a href="https://www.fczbl.vip" target="_blank" rel="nofollow">moedog</a> Modified by <a href="https://xiaoyou66.com" target="_blank" rel="nofollow">XiaoYou</a><?php if(kratos_option('sitemap')) echo ' <br><a href="'.esc_url(kratos_sitemap_url()).'" target="_blank">Sitemap</a>'; ?>
-                        <?php if(kratos_option('icp_num')) echo '<br><a href="http://www.miitbeian.gov.cn/" rel="external nofollow" target="_blank">'.kratos_option('icp_num').'</a>';
-                        if(kratos_option('gov_num')) echo '<br><a href="'.kratos_option('gov_link').'" rel="external nofollow" target="_blank"><i class="govimg"></i>'.kratos_option('gov_num').'</a>'; ?>
-                        <br><!--  Webmaster Statistics-->
-                        <?php if(kratos_option('script_tongji')) echo '<script type="text/javascript">'.kratos_option('script_tongji').'</script>';?>
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="cd-tool text-center">
-            <div class="<?php if(kratos_option('cd_weixin')) echo 'gotop-box2 '; ?>gotop-box"><div class="gotop-btn"><span class="fa fa-chevron-up"></span></div></div>
-            <?php if(kratos_option('cd_weixin')) echo '<div id="wechat-img" class="wechat-img"><span class="fa fa-weixin"></span><div id="wechat-pic"><img src="'.kratos_option('weixin_image').'"></div></div>'; ?>
-            <?php if(kratos_option('bibo_open')) {?>
-                <?php if(kratos_option('bibo_pagelink')){?>
-                    <div class="bilbili-box">
-                        <?php if(kratos_is_bibo()){?>
-                            <a href="<?php echo site_url();?>?style=krato"> <span class="fa fa-exchange"  title="Switch Style"></span></a>
-                        <?php }else{?>
-                            <a href="<?php echo site_url();?>?style=bibo"> <span class="fa fa-exchange"  title="Switch Style"></span></a>
-                        <?php }?>
-                    </div>
-                <?php } ?>
-            <?php }?>
-            <div class="search-box">
-                <span class="fa fa-search"></span>
-                <form class="search-form" role="search" method="get" id="searchform" action="<?php echo home_url('/'); ?>">
-                    <input type="text" name="s" id="search" placeholder="Search..." style="display:none"/>
-                </form>
-            </div>
-        </div>
-        <?php if(kratos_option('site_snow')&&(!wp_is_mobile()||wp_is_mobile()&&kratos_option('snow_xb2016_mobile'))){ ?>
-            <div class="xb-snow">
-                <canvas id="Snow" data-count="<?php echo kratos_option('snow_xb2016_flakecount'); ?>" data-dist="<?php echo kratos_option('snow_xb2016_mindist'); ?>" data-color="<?php echo kratos_option('snow_xb2016_snowcolor'); ?>" data-size="<?php echo kratos_option('snow_xb2016_size'); ?>" data-speed="<?php echo kratos_option('snow_xb2016_speed'); ?>" data-opacity="<?php echo kratos_option('snow_xb2016_opacity'); ?>" data-step="<?php echo kratos_option('snow_xb2016_stepsize'); ?>"></canvas>
-            </div>
-        <?php } ?>
-    </div>
-</footer>
-</div>
-</div>
-
 <?php
-if (! wp_is_mobile() && kratos_option('openlive2d')) {
-    echo '<div class="waifu" >
-        <!--Tips Box -->
-        <div class="waifu-tips" ></div >
-        <!--Live2D Canvas -->
-        <canvas id = "live2d" class="live2d" ></canvas >
-        <!--Toolbar -->
-        <div class="waifu-tool" >
-            <span class="fui-home" ><i class="fa fa-home" aria-hidden="true"></i></span >
-            <span class="fui-chat" ><i class="fa fa-commenting" aria-hidden="true"></i></span >
-            <span class="fui-eye" ><i class="fa fa-refresh" aria-hidden="true"></i></span >
-            <span class="fui-user" ><i class="fa fa-eye" aria-hidden="true"></i></span >
-            <span class="fui-photo" ><i class="fa fa-camera-retro" aria-hidden="true"></i></span >
-            <span class="fui-info-circle" ><i class="fa fa-question-circle" aria-hidden="true"></i></span >
-            <span class="wifu-moon" ><i class="fa fa-moon-o" aria-hidden="true"></i></span >
-            <span class="fui-cross" ><i class="fa fa-times" aria-hidden="true"></i></span >
-        </div >
-    </div >
-    <script src = "';
-    echo  bloginfo('template_url');
-    echo '/inc/live2d/waifu-tips.js" ></script ><script src = "';
-    echo  bloginfo('template_url');
-    echo '/inc/live2d/live2d.js" ></script ><script type = "text/javascript" >initModel("';
-    echo  bloginfo('template_url');
-    echo '/inc/live2d/waifu-tips.json")</script >';
-}
+/**
+ * Site footer, shared by the standard and Bibo layouts.
+ *
+ * Scripts (Live2D, analytics, custom JS, click effects) are enqueued in
+ * inc/assets.php.
+ */
+$kratos_snow = kratos_option( 'site_snow' ) && ( ! wp_is_mobile() || kratos_option( 'snow_xb2016_mobile' ) );
 ?>
-<!--Qplayer-->
-<!--Dynamic Loading Effect-->
-
-
-<?php wp_footer();if(kratos_option('add_script')){ ?>
-    <script type="text/javascript">
-        <?php echo kratos_option('add_script'); ?>
-    </script>
-<?php } ?>
-
-<!--Change website title when switching tabs-->
-<script type="text/javascript">
-    /*Automatically refresh the page to avoid being inaccessible*/
-    var OriginTitile = document.title;
-    var titleTime;
-    document.addEventListener('visibilitychange', function() {
-        if (document.hidden) {
-            <?PHP if(kratos_option('title_change')){?>
-            document.title = '<?php echo kratos_option('title_change'); ?> ';
-            clearTimeout(titleTime);
-            <?php }?>
-        }
-        else {
-            <?php if(kratos_option('title_back')){?>
-            document.title = '<?php echo kratos_option('title_back'); ?>';
-            titleTime = setTimeout(function() {
-                document.title = OriginTitile;
-            }, 3000);
-            <?php } ?>
-        }
-    });
-
-</script>
-
-<!--       Mouse Click Effects -->
-<script type="text/javascript">
-    var a_idx = 0;
-    jQuery(document).ready(function($) {
-        $("body").click(function(e) {
-            var a = new Array(<?php echo kratos_option('click_content'); ?>);
-            var $i = $("<span />").text(a[a_idx]);
-            a_idx = (a_idx + 1) % a.length;
-            var x = e.pageX,
-                y = e.pageY;
-            $i.css({
-                "z-index": 99999999999999999999999999999999999999999999999999999999999999999999999999 ,
-                "top": y - 20,
-                "left": x,
-                "position": "absolute",
-                "font-weight": "bold",
-                "color": "#ff7bb0"
-            });
-            $("body").append($i);
-            $i.animate({
-                    "top": y - 180,
-                    "opacity": 0
-                },
-                1500,
-                function() {
-                    $i.remove();
-                });
-        });
-    });
-</script>
-
-
+<footer>
+	<div id="footer">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-6 col-md-offset-3 footer-list text-center">
+					<?php get_template_part( 'template-parts/footer/social' ); ?>
+					<p>
+						&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> <a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a>. <?php esc_html_e( 'All Rights Reserved.', 'kratos' ); ?>
+						<?php if ( kratos_option( 'createtime' ) ) : ?>
+							<br><?php esc_html_e( 'Site has been running for', 'kratos' ); ?> <span id="span_dt_dt"><?php esc_html_e( 'Loading...', 'kratos' ); ?></span>
+						<?php endif; ?>
+						<br><?php
+						printf(
+							/* translators: 1: theme link, 2: original author link, 3: modifier link. */
+							esc_html__( 'Theme %1$s made by %2$s, modified by %3$s', 'kratos' ),
+							'<a href="https://github.com/BrandJaydr/kratos-WordPress-Theme" target="_blank" rel="nofollow noopener">Kratos</a>',
+							'<a href="https://www.fczbl.vip" target="_blank" rel="nofollow noopener">moedog</a>',
+							'<a href="https://xiaoyou66.com" target="_blank" rel="nofollow noopener">XiaoYou</a>'
+						);
+						if ( kratos_option( 'sitemap' ) ) {
+							echo '<br><a href="' . esc_url( kratos_sitemap_url() ) . '" target="_blank">' . esc_html__( 'Sitemap', 'kratos' ) . '</a>';
+						}
+						if ( kratos_option( 'icp_num' ) ) {
+							echo '<br><a href="https://beian.miit.gov.cn/" rel="external nofollow noopener" target="_blank">' . esc_html( kratos_option( 'icp_num' ) ) . '</a>';
+						}
+						if ( kratos_option( 'gov_num' ) ) {
+							echo '<br><a href="' . esc_url( kratos_option( 'gov_link' ) ) . '" rel="external nofollow noopener" target="_blank"><i class="govimg"></i>' . esc_html( kratos_option( 'gov_num' ) ) . '</a>';
+						}
+						?>
+					</p>
+				</div>
+			</div>
+		</div>
+		<?php get_template_part( 'template-parts/footer/tools' ); ?>
+		<?php if ( $kratos_snow ) : ?>
+			<div class="xb-snow">
+				<canvas id="Snow"
+					data-count="<?php echo esc_attr( kratos_option( 'snow_xb2016_flakecount' ) ); ?>"
+					data-dist="<?php echo esc_attr( kratos_option( 'snow_xb2016_mindist' ) ); ?>"
+					data-color="<?php echo esc_attr( kratos_option( 'snow_xb2016_snowcolor' ) ); ?>"
+					data-size="<?php echo esc_attr( kratos_option( 'snow_xb2016_size' ) ); ?>"
+					data-speed="<?php echo esc_attr( kratos_option( 'snow_xb2016_speed' ) ); ?>"
+					data-opacity="<?php echo esc_attr( kratos_option( 'snow_xb2016_opacity' ) ); ?>"
+					data-step="<?php echo esc_attr( kratos_option( 'snow_xb2016_stepsize' ) ); ?>"></canvas>
+			</div>
+		<?php endif; ?>
+	</div>
+</footer>
+	</div><!-- #kratos-page -->
+</div><!-- #kratos-wrapper -->
+<?php
+if ( kratos_live2d_enabled() ) {
+	get_template_part( 'template-parts/footer/live2d' );
+}
+wp_footer();
+?>
 </body>
 </html>

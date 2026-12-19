@@ -1,10 +1,17 @@
 <?php
-//Custom login
+//Custom login page styles
 function custom_login(){
-    echo '<link rel="stylesheet" id="kratos-login-css" href="'.esc_url(get_template_directory_uri().'/static/css/customlogin.min.css').'" type="text/css" />';
-    echo '<style>body{background:#92C1D1 url("'.esc_url(kratos_option('login_bak')).'") fixed center top no-repeat!important;background-size:cover!important}.login h1 a{background-image:url("'.esc_url(kratos_option('login_logo')).'")!important}</style>';
+    wp_enqueue_style('kratos-login',get_template_directory_uri().'/static/css/customlogin.min.css',array(),KRATOS_VERSION);
+    $css = '';
+    if(kratos_option('login_bak')){
+        $css .= 'body{background:#92C1D1 '.kratos_css_url(kratos_option('login_bak')).' fixed center top no-repeat!important;background-size:cover!important}';
+    }
+    if(kratos_option('login_logo')){
+        $css .= '.login h1 a{background-image:'.kratos_css_url(kratos_option('login_logo')).'!important}';
+    }
+    if($css) wp_add_inline_style('kratos-login',$css);
 }
-add_action('login_head','custom_login');
+add_action('login_enqueue_scripts','custom_login');
 //Register domain limit
 add_action('register_post','validdomain',10,3);
 function validdomain($login,$email,$errors){

@@ -39,6 +39,17 @@ These changes were verified on a local WordPress 7.2 / PHP 8.3 site.
   - The theme no longer writes sitemap files into the site root.
 - **PHP 8:** every warning reported on a fresh install is fixed.
 
+### 3.0.0-dev: Stage 2 Template Structure and Assets
+
+- **One layout, many parts.** The standard and Bibo layouts no longer duplicate every template. `index.php`, `single.php`, `page.php`, `404.php` and the page templates call `kratos_layout_open()` / `kratos_layout_close()` and load reusable parts from `template-parts/` (header, footer, layout, content, bibo). A child theme can override any part. `inc/content-templates/` and `inc/single-templates/` are gone.
+- **Enqueued assets.** All front-end CSS and JavaScript is registered in `inc/assets.php`; theme scripts load in the footer and use WordPress's own jQuery. Option-driven styles are added with `wp_add_inline_style()`, and settings reach JavaScript through `wp_localize_script()`. Inline `<script>` blocks in the templates, the table of contents and the share buttons have been removed.
+- **No third-party CDNs by default.** Option defaults no longer point at the original author's CDN, and the cdnjs copy of clipboard.js was replaced with the native Clipboard API. A fresh install makes no external requests apart from the web font.
+- **Option defaults apply.** `kratos_option()` now falls back to the defaults in `options.php`, so a new install looks right before the settings page is saved.
+- **Live2D is opt-in.** It needs a `/live2d-api/` service, so it is off by default.
+- **Comment emoji.** The picker shows only text emoticons until the image pack is installed from Theme Tools, instead of requesting 220 missing images.
+- **Block editor groundwork.** New `theme.json` (palette, gradients, font sizes, spacing, content widths), editor styles, and theme supports for wide alignment, responsive embeds, custom logo and HTML5 markup.
+- **Bilibili data** is fetched with `wp_safe_remote_get()` and cached in transients, so pages no longer wait on the Bilibili API on every request.
+
 ## Version and Commit History
 
 | Commit Hash | Date | Author | Description |

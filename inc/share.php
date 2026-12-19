@@ -1,57 +1,88 @@
-<div class="share-wrap" style="display: none;">
-    <div class="share-group">
-        <a href="javascript:;" class="share-plain twitter" onclick="share('qq');" rel="nofollow">
-            <div class="icon-wrap">
-                <i class="fa fa-qq"></i>
-            </div>
-        </a>
-        <a href="javascript:;" class="share-plain weixin" onclick="share('qzone');" rel="nofollow">
-            <div class="icon-wrap">
-                <i class="fa fa-star"></i>
-            </div>
-        </a>
-        <a href="javascript:;" class="share-plain weibo" onclick="share('weibo');" rel="nofollow">
-            <div class="icon-wrap">
-                <i class="fa fa-weibo"></i>
-            </div>
-        </a>
-        <a href="javascript:;" class="share-plain facebook style-plain" onclick="share('facebook');" rel="nofollow">
-            <div class="icon-wrap">
-                <i class="fa fa-facebook"></i>
-            </div>
-        </a>
-        <a href="javascript:;" class="share-plain twitter style-plain" onclick="share('twitter');" rel="nofollow">
-            <div class="icon-wrap">
-                <i class="fa fa-twitter"></i>
-            </div>
-        </a>
-    </div>
-    <script type="text/javascript">
-    function share(obj){
-        var qqShareURL="http://connect.qq.com/widget/shareqq/index.html?";
-        var weiboShareURL="http://service.weibo.com/share/share.php?";
-        var qzoneShareURL="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?";
-        var facebookShareURL="https://www.facebook.com/sharer/sharer.php?";
-        var twitterShareURL="https://twitter.com/intent/tweet?";
-        var host_url="<?php the_permalink(); ?>";
-        var title='<?php  echo str_replace("%22","%2522",rawurlencode('【'.get_the_title().'】')); ?>';
-        var qqtitle='<?php echo rawurlencode('【'.get_the_title().'】'); ?>';
-        var excerpt='<?php echo rawurlencode(get_the_excerpt()); ?>';
-        var wbexcerpt='<?php echo str_replace("%22","%2522",rawurlencode(get_the_excerpt())); ?>';
-        var pic="<?php echo share_post_image(); ?>";
-        var _URL;
-        if(obj=="qq"){
-            _URL=qqShareURL+"url="+host_url+"&title="+qqtitle+"&pics="+pic+"&desc=&summary="+excerpt+"&site=vtrois";
-        }else if(obj=="weibo"){
-            _URL=weiboShareURL+"url="+host_url+"&title="+title+wbexcerpt+"&pic="+pic;
-        }else if(obj=="qzone"){
-            _URL=qzoneShareURL+"url="+host_url+"&title="+qqtitle+"&pics="+pic+"&desc=&summary="+excerpt+"&site=vtrois";
-        }else if(obj=="facebook"){
-             _URL=facebookShareURL+"u="+host_url;
-        }else if(obj=="twitter"){
-             _URL=twitterShareURL+"text="+title+excerpt+"&url="+host_url;
-        }
-        window.open(_URL);
-    }
-    </script>
+<?php
+/**
+ * Share box toggled by the "Share" button. Plain links: no JavaScript or
+ * third-party scripts are loaded until a visitor clicks one.
+ */
+$kratos_share_url     = get_permalink();
+$kratos_share_title   = '【' . wp_strip_all_tags( get_the_title() ) . '】';
+$kratos_share_excerpt = wp_strip_all_tags( get_the_excerpt() );
+$kratos_share_image   = share_post_image();
+
+$kratos_share = array(
+	'qq'       => array(
+		'icon'  => 'fa-qq',
+		'class' => 'twitter',
+		'label' => 'QQ',
+		'url'   => add_query_arg(
+			array(
+				'url'     => rawurlencode( $kratos_share_url ),
+				'title'   => rawurlencode( $kratos_share_title ),
+				'pics'    => rawurlencode( $kratos_share_image ),
+				'summary' => rawurlencode( $kratos_share_excerpt ),
+			),
+			'https://connect.qq.com/widget/shareqq/index.html'
+		),
+	),
+	'qzone'    => array(
+		'icon'  => 'fa-star',
+		'class' => 'weixin',
+		'label' => 'Qzone',
+		'url'   => add_query_arg(
+			array(
+				'url'     => rawurlencode( $kratos_share_url ),
+				'title'   => rawurlencode( $kratos_share_title ),
+				'pics'    => rawurlencode( $kratos_share_image ),
+				'summary' => rawurlencode( $kratos_share_excerpt ),
+			),
+			'https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey'
+		),
+	),
+	'weibo'    => array(
+		'icon'  => 'fa-weibo',
+		'class' => 'weibo',
+		'label' => 'Weibo',
+		'url'   => add_query_arg(
+			array(
+				'url'   => rawurlencode( $kratos_share_url ),
+				'title' => rawurlencode( $kratos_share_title . $kratos_share_excerpt ),
+				'pic'   => rawurlencode( $kratos_share_image ),
+			),
+			'https://service.weibo.com/share/share.php'
+		),
+	),
+	'facebook' => array(
+		'icon'  => 'fa-facebook',
+		'class' => 'facebook style-plain',
+		'label' => 'Facebook',
+		'url'   => add_query_arg( 'u', rawurlencode( $kratos_share_url ), 'https://www.facebook.com/sharer/sharer.php' ),
+	),
+	'twitter'  => array(
+		'icon'  => 'fa-twitter',
+		'class' => 'twitter style-plain',
+		'label' => 'X (Twitter)',
+		'url'   => add_query_arg(
+			array(
+				'text' => rawurlencode( $kratos_share_title . $kratos_share_excerpt ),
+				'url'  => rawurlencode( $kratos_share_url ),
+			),
+			'https://twitter.com/intent/tweet'
+		),
+	),
+);
+
+/**
+ * Filters the share targets shown under posts and pages.
+ *
+ * @param array $kratos_share Targets keyed by slug: icon, class, label, url.
+ */
+$kratos_share = apply_filters( 'kratos_share_targets', $kratos_share );
+?>
+<div class="share-wrap" style="display:none;">
+	<div class="share-group">
+		<?php foreach ( $kratos_share as $target ) : ?>
+			<a href="<?php echo esc_url( $target['url'] ); ?>" class="share-plain <?php echo esc_attr( $target['class'] ); ?>" target="_blank" rel="nofollow noopener" aria-label="<?php echo esc_attr( $target['label'] ); ?>">
+				<div class="icon-wrap"><i class="fa <?php echo esc_attr( $target['icon'] ); ?>" aria-hidden="true"></i></div>
+			</a>
+		<?php endforeach; ?>
+	</div>
 </div>

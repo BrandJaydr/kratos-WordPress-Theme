@@ -1,0 +1,184 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"appearanceTools": true,
+		"useRootPaddingAwareAlignments": false,
+		"layout": {
+			"contentSize": "750px",
+			"wideSize": "1170px"
+		},
+		"color": {
+			"defaultPalette": false,
+			"defaultGradients": false,
+			"defaultDuotone": false,
+			"palette": [
+				{
+					"slug": "primary",
+					"name": "Kratos Blue",
+					"color": "#51aded"
+				},
+				{
+					"slug": "secondary",
+					"name": "Purple",
+					"color": "#7266ba"
+				},
+				{
+					"slug": "accent",
+					"name": "Coral",
+					"color": "#e87461"
+				},
+				{
+					"slug": "success",
+					"name": "Green",
+					"color": "#27c24c"
+				},
+				{
+					"slug": "warning",
+					"name": "Yellow",
+					"color": "#fad733"
+				},
+				{
+					"slug": "danger",
+					"name": "Red",
+					"color": "#f05050"
+				},
+				{
+					"slug": "info",
+					"name": "Sky",
+					"color": "#23b7e5"
+				},
+				{
+					"slug": "dark",
+					"name": "Slate",
+					"color": "#3a3f51"
+				},
+				{
+					"slug": "muted",
+					"name": "Grey",
+					"color": "#848484"
+				},
+				{
+					"slug": "light",
+					"name": "Light Grey",
+					"color": "#f5f5f5"
+				},
+				{
+					"slug": "white",
+					"name": "White",
+					"color": "#ffffff"
+				}
+			],
+			"gradients": [
+				{
+					"slug": "sky",
+					"name": "Sky",
+					"gradient": "linear-gradient(135deg, #23b7e5 0%, #51aded 100%)"
+				},
+				{
+					"slug": "sunset",
+					"name": "Sunset",
+					"gradient": "linear-gradient(135deg, #e87461 0%, #fad733 100%)"
+				}
+			]
+		},
+		"typography": {
+			"defaultFontSizes": false,
+			"fluid": true,
+			"fontSizes": [
+				{
+					"slug": "small",
+					"name": "Small",
+					"size": "13px"
+				},
+				{
+					"slug": "medium",
+					"name": "Medium",
+					"size": "16px"
+				},
+				{
+					"slug": "large",
+					"name": "Large",
+					"size": "20px",
+					"fluid": {
+						"min": "18px",
+						"max": "20px"
+					}
+				},
+				{
+					"slug": "x-large",
+					"name": "Extra Large",
+					"size": "26px",
+					"fluid": {
+						"min": "22px",
+						"max": "26px"
+					}
+				},
+				{
+					"slug": "xx-large",
+					"name": "Huge",
+					"size": "36px",
+					"fluid": {
+						"min": "28px",
+						"max": "36px"
+					}
+				}
+			]
+		},
+		"spacing": {
+			"units": [
+				"px",
+				"em",
+				"rem",
+				"%",
+				"vh",
+				"vw"
+			],
+			"defaultSpacingSizes": false,
+			"spacingSizes": [
+				{
+					"slug": "20",
+					"name": "XS",
+					"size": "5px"
+				},
+				{
+					"slug": "30",
+					"name": "S",
+					"size": "10px"
+				},
+				{
+					"slug": "40",
+					"name": "M",
+					"size": "20px"
+				},
+				{
+					"slug": "50",
+					"name": "L",
+					"size": "30px"
+				},
+				{
+					"slug": "60",
+					"name": "XL",
+					"size": "50px"
+				}
+			]
+		},
+		"shadow": {
+			"defaultPresets": false,
+			"presets": [
+				{
+					"slug": "card",
+					"name": "Card",
+					"shadow": "0 1px 4px rgba(0, 0, 0, 0.12)"
+				}
+			]
+		},
+		"blocks": {
+			"core/code": {
+				"typography": {
+					"fontSizes": []
+				}
+			}
+		}
+	}
+}

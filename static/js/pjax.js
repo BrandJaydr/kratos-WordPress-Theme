@@ -81,7 +81,7 @@ function ajax(reqUrl,msg,getData){
                         scrollTop: $("#"+anchor).offset().top - xb.site_sh
                     },600)
                 }
-                try{$("pre>code").each(function(){hljs.highlightBlock(this)})}catch(err){}
+                if(window.kratosInitPage) window.kratosInitPage();
             }else if(msg=="search"){
                 $("#container").html($(data).find("#container").html());
                 $("#searchform").animate({width:"0"},200);

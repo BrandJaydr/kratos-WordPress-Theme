@@ -1,131 +1,103 @@
 <?php
 /**
-template name: Article Archive Template
-*/
-$arc_tags = wp_tag_cloud(array(
-    'unit'=>'px',
-    'smallest'=>14,
-    'largest'=>14,
-    'number'=>25,
-    'format'=>'flat',
-    'orderby'=>'cont',
-    'order'=>'RAND',
-    'echo'=>FALSE
-));
-$arr=["dark","success","warning","primary","danger","info"];
-$the_query = new WP_Query('posts_per_page=-1&ignore_sticky_posts=1');
-$year=0;
-$output='';
-$r=0;
-while($the_query->have_posts()):
-    $the_query->the_post();
-    $year_tmp = get_the_time('Y-m');
-    if($year!=$year_tmp){
-        $r=rand(0,5);
-        $year = $year_tmp;
-        $output.='<li class="tl-header"><h2 class="btn btn-sm btn-'.$arr[$r].' btn-rounded m-t-none" id="archive-year-'.$year.'">'.$year.'</h2></li>';
-    }
-    $output.='<div class="tl-body" ><li class="tl-item"><div class="tl-wrap b-'.$arr[$r].'"><span class="tl-date">'.get_the_time('d').''.'</span><h3 class="tl-content panel padder h5 l-h bg-'.$arr[$r].'"><span class="arrow arrow-'.$arr[$r].' left pull-up" aria-hidden="true"></span><a href="'.get_permalink().'" class="text-lt">'.get_the_title().'</a></h3></div></li></div>';
-endwhile;
-$output.='<li class="tl-header"><div class="btn btn-sm btn-default btn-rounded">Start</div></li>';
-get_header(); ?>
-<?php if(kratos_is_bibo()){
-    include dirname(__FILE__)."/bilibililive/BilibiliLive.php";
-    $bilibilUid=kratos_option('bilibili_uid');
-    $bilibililive=new BilibiliLive($bilibilUid);?>
-    <div id="wrapper"  class="theme" style="background:url(<?php echo kratos_option('bibo_background')?>) no-repeat top center; padding-top:50px;background-color: white;background-attachment:fixed;background-size:100%;">
-    <header id="header" class="site-header">
-        <!-- Navigation End -->
-        <section class="banner bg" style="background-image: url(<?php echo $bilibililive->spacepicture?>)">
-            <div class="big-title">
-                <h1 class="big-title-h1" ><?php echo $bilibililive->usrname ?>
-                    <span id="h-gender" class="icon gender male"></span>
-                    <a href="//www.bilibili.com/html/help.html#k" target="_blank" lvl="<?php echo $bilibililive->level ?>" class="h-level m-level"></a>
-                    <?php
-                    if($bilibililive->isvip){
-                        ?>
-                        <a href="//account.bilibili.com/account/big" target="_blank" class="h-vipType">Annual VIP</a>
-                    <?php }?>
-                </h1>
-                <h3 class="big-title-h3 tips-top" aria-label="<?php echo $bilibililive->sign ?>" id="yiyan"><?php echo $bilibililive->sign ?>
-                    <br></h3>
-            </div>
-            <div class="contactme">
-                <a target="_blank" href="https://space.bilibili.com/<?php echo $bilibilUid?>"><div class="weixin">Follow</div></a>
-                <a target="_blank" class="qq" href="https://message.bilibili.com/#whisper/mid<?php echo $bilibilUid?>">Message</a>
-            </div>
-        </section>
-        <div class="touxiang">
-            <a href="https://space.bilibili.com/<?php echo $bilibilUid?>" target="_top">
-                <img src="<?php echo $bilibililive->advanter ?>" alt="Avatar"></a>
-            <span class="renzheng" style="background-image:url(<?php echo  bloginfo('template_url').'/pages/';?>bilibililive/images/icon2.png);"></span>
-        </div>
-        <div class="banner-item width">
-            <a target="_blank" class="active" href="https://space.bilibili.com/<?php echo $bilibilUid?>">Homepage</a>
-            <a target="_blank" href="https://space.bilibili.com/<?php echo $bilibilUid?>/album">Album</a></div>
-    </header>
-<?php }?>
-    <div id="kratos-blog-post">
-    <div id="container" class="container">
-        <div class="row">
-            <?php if(kratos_option('page_side_bar')=='left_side' && !kratos_is_bibo()){ ?>
-                <aside id="kratos-widget-area" class="col-md-4 hidden-xs hidden-sm scrollspy">
-                    <div id="sidebar" class="affix-top">
-                        <?php dynamic_sidebar('sidebar_tool'); ?>
-                    </div>
-                </aside>
-            <?php } ?>
-            <?php if(!kratos_is_bibo()){?>
-                <section id="main" class='<?php echo (kratos_option('page_side_bar')=='center')?'col-md-12':'col-md-8'; ?>'>
-            <?php }else{?>
-                <section  class='width'>
-            <?php }?>
-            <?php if(have_posts()){the_post(); ?>
-                <article>
-                    <div class="kratos-hentry kratos-post-inner clearfix">
-                        <div class="kratos-post-content">
-                            <div id="archives">
-                                <h2 class="title-h2" style="text-align:center;font-size:18pt">Article Archives</h2>
-                                <p style="text-align:center"><span style="color:#999">Currently there are <?php echo wp_count_posts()->publish;echo ' public posts';echo wp_count_posts('page')->publish;echo' public pages. (゜-゜)つロ Cheers~'?></span></p>
-                            <hr/>
-                                <h4>Tags</h4>
-                                <div class="arc-tag">
-                                <?php echo $arc_tags; ?>
-                                </div>
-                            <hr/>
-                                <h4>Archives</h4>
-                                <?php echo $output; ?>
-                            </div>
-                            <hr/>
-                        </div>
-                        <?php if(kratos_option('page_like_donate')||kratos_option('page_share')){ ?>
-                        <footer class="kratos-entry-footer clearfix">
+ * Template Name: Article Archive Template
+ *
+ * Tag cloud plus a month-by-month timeline of every published post.
+ */
 
-                            <div class="post-like-donate text-center clearfix" id="post-like-donate"><?php
-                                if(kratos_option('page_like_donate')) echo '<a href="javascript:;" class="Donate"><i class="fa fa-bitcoin"></i> Donate</a>';
-                                if(kratos_option('page_share')){
-                                    echo '<a href="javascript:;" class="Share"><i class="fa fa-share-alt"></i>Share</a>';
-                                    require_once(get_template_directory().'/inc/share.php');
-                                } ?>
-                            </div>
-                        </footer>
-                        <?php } ?>
-                    </div>
-                    <?php comments_template(); ?>
-                </article>
-            <?php } ?>
-            </section>
-        <?php if(!kratos_is_bibo()){?>
-            <?php if(kratos_option('page_side_bar')=='right_side'){ ?>
-            <aside id="kratos-widget-area" class="col-md-4 hidden-xs hidden-sm scrollspy">
-                <div id="sidebar" class="affix-top">
-                    <?php dynamic_sidebar('sidebar_tool'); ?>
-                </div>
-            </aside>
-            <?php } ?>
-        <?php }?>
-        </div>
-    </div>
-</div>
+/**
+ * Print the archive tag cloud and timeline.
+ */
+function kratos_archives_body() {
+	$colors = array( 'dark', 'success', 'warning', 'primary', 'danger', 'info' );
+	$posts  = get_posts(
+		array(
+			'numberposts'      => -1,
+			'post_type'        => 'post',
+			'post_status'      => 'publish',
+			'suppress_filters' => false,
+		)
+	);
+	$counts = wp_count_posts();
+	$pages  = wp_count_posts( 'page' );
+	?>
+	<div id="archives">
+		<h2 class="title-h2 text-center"><?php esc_html_e( 'Article Archives', 'kratos' ); ?></h2>
+		<p class="text-center text-muted">
+			<?php
+			printf(
+				/* translators: 1: number of posts, 2: number of pages. */
+				esc_html__( 'Currently there are %1$s public posts and %2$s public pages.', 'kratos' ),
+				esc_html( number_format_i18n( $counts->publish ) ),
+				esc_html( number_format_i18n( $pages->publish ) )
+			);
+			?>
+		</p>
+		<hr>
+		<h4><?php esc_html_e( 'Tags', 'kratos' ); ?></h4>
+		<div class="arc-tag">
+			<?php
+			wp_tag_cloud(
+				array(
+					'unit'     => 'px',
+					'smallest' => 14,
+					'largest'  => 14,
+					'number'   => 25,
+					'format'   => 'flat',
+					'orderby'  => 'count',
+					'order'    => 'RAND',
+				)
+			);
+			?>
+		</div>
+		<hr>
+		<h4><?php esc_html_e( 'Archives', 'kratos' ); ?></h4>
+		<ul class="kratos-timeline">
+		<?php
+		$month = '';
+		$color = $colors[0];
+		foreach ( $posts as $i => $archive_post ) {
+			$this_month = get_the_time( 'Y-m', $archive_post );
+			if ( $this_month !== $month ) {
+				$month = $this_month;
+				$color = $colors[ crc32( $month ) % count( $colors ) ];
+				printf(
+					'<li class="tl-header"><h2 class="btn btn-sm btn-%1$s btn-rounded m-t-none" id="archive-%2$s">%3$s</h2></li>',
+					esc_attr( $color ),
+					esc_attr( $month ),
+					esc_html( $month )
+				);
+			}
+			printf(
+				'<li class="tl-item"><div class="tl-wrap b-%1$s"><span class="tl-date">%2$s</span><h3 class="tl-content panel padder h5 l-h bg-%1$s"><span class="arrow arrow-%1$s left pull-up" aria-hidden="true"></span><a href="%3$s" class="text-lt">%4$s</a></h3></div></li>',
+				esc_attr( $color ),
+				esc_html( get_the_time( 'd', $archive_post ) ),
+				esc_url( get_permalink( $archive_post ) ),
+				esc_html( get_the_title( $archive_post ) )
+			);
+		}
+		?>
+			<li class="tl-header"><div class="btn btn-sm btn-default btn-rounded"><?php esc_html_e( 'Start', 'kratos' ); ?></div></li>
+		</ul>
+	</div>
+	<hr>
+	<?php
+}
 
-<?php get_footer(); ?>
+get_header();
+kratos_layout_open( 'page' );
+
+while ( have_posts() ) {
+	the_post();
+	get_template_part(
+		'template-parts/content/page',
+		null,
+		array(
+			'show_title'     => false,
+			'before_content' => 'kratos_archives_body',
+		)
+	);
+}
+
+kratos_layout_close( 'page' );
+get_footer();

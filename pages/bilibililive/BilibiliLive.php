@@ -1,94 +1,141 @@
 <?php
-class BilibiliLive{
-    public $uid;
-    public $usrname;//Username
-    public $sign;//Signature
-    public $isvip;//Is VIP
-    public $level;//Level
-    public $sex;//Sex
-    public $advanter;//Avatar
-    public $hangpicture;//Pendant
-    public $attation;//Following
-    public $fans;//Fans
-    public $play;//Plays
-    public $birthday;//Birthday month
-    public $spacepicture;
-    public $archivecount;//Dynamics count
-    public $next_url;//Nexturl
+/**
+ * Bilibili profile data for the "Bibo" layout.
+ *
+ * Profile data is fetched with the WordPress HTTP API and cached in a
+ * transient, so a page view no longer makes four blocking API calls.
+ */
+class BilibiliLive {
+	public $uid;
+	public $usrname = '';      // Username.
+	public $sign = '';         // Signature.
+	public $isvip = false;
+	public $level = 0;
+	public $sex = '';
+	public $advanter = '';     // Avatar URL.
+	public $hangpicture = '';  // Avatar pendant.
+	public $attation = 0;      // Following count.
+	public $fans = 0;
+	public $play = 0;          // Total plays.
+	public $birthday = '';
+	public $spacepicture = ''; // Space banner image.
+	public $archivecount = 0;
+	public $next_url = '';     // Offset for the next page of dynamics.
 
+	const CACHE_TTL = 6 * HOUR_IN_SECONDS;
 
-    public function __construct($uid)
-    {
-        $this->uid=$uid;
-        $url="https://api.bilibili.com/x/space/acc/info?mid=$uid&jsonp=jsonp";
-        //Get plays count
-        $url2="https://api.bilibili.com/x/space/upstat?mid=$uid&jsonp=jsonp";
-        //GetFans
-        $url3="https://api.bilibili.com/x/relation/stat?vmid=$uid&jsonp=jsonp";
-        //Get space background
-        $url4="https://api.bilibili.com/x/web-interface/card?mid=$uid&photo=true";
+	public function __construct( $uid ) {
+		$this->uid = absint( $uid );
+		if ( ! $this->uid ) {
+			return;
+		}
+		$key  = 'kratos_bili_profile_' . $this->uid;
+		$data = get_transient( $key );
+		if ( ! is_array( $data ) ) {
+			$data = $this->fetch_profile();
+			// Cache failures briefly so an API outage doesn't hammer Bilibili.
+			set_transient( $key, $data, $data ? self::CACHE_TTL : 10 * MINUTE_IN_SECONDS );
+		}
+		foreach ( $data as $prop => $value ) {
+			if ( property_exists( $this, $prop ) ) {
+				$this->$prop = $value;
+			}
+		}
+	}
 
+	/**
+	 * GET a Bilibili API endpoint and return its `data` member.
+	 *
+	 * @param string $url Endpoint URL.
+	 * @return array
+	 */
+	private static function api( $url ) {
+		$response = wp_safe_remote_get(
+			$url,
+			array(
+				'timeout'    => 5,
+				'user-agent' => 'Mozilla/5.0 (compatible; Kratos WordPress theme)',
+				'headers'    => array( 'Referer' => 'https://www.bilibili.com/' ),
+			)
+		);
+		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return array();
+		}
+		$json = json_decode( wp_remote_retrieve_body( $response ), true );
+		return ( is_array( $json ) && isset( $json['data'] ) && is_array( $json['data'] ) ) ? $json['data'] : array();
+	}
 
-        $ch = curl_init(); //Initialize curl module
-        curl_setopt($ch, CURLOPT_URL, $url); //Address to submit login
-        curl_setopt ($ch, CURLOPT_RETURNTRANSFER, 1);//This is key: return the fetched data as a file stream instead of outputting directly
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-            //Send request headers
-            "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.90 Safari/537.36",
-            "Referer: https://www.bilibili.com/",
-        ));
-        $info=json_decode(curl_exec($ch),true);
+	/** Make a protocol-relative image URL absolute https. */
+	private static function https( $url ) {
+		$url = (string) $url;
+		if ( '' === $url ) {
+			return '';
+		}
+		return esc_url_raw( preg_replace( '#^(https?:)?//#i', 'https://', $url ) );
+	}
 
+	private function fetch_profile() {
+		$uid   = $this->uid;
+		$info  = self::api( "https://api.bilibili.com/x/space/acc/info?mid=$uid" );
+		if ( ! $info ) {
+			return array();
+		}
+		$stat  = self::api( "https://api.bilibili.com/x/space/upstat?mid=$uid" );
+		$rel   = self::api( "https://api.bilibili.com/x/relation/stat?vmid=$uid" );
+		$card  = self::api( "https://api.bilibili.com/x/web-interface/card?mid=$uid&photo=true" );
 
-        curl_setopt($ch, CURLOPT_URL, $url2); //Address to submit login
-        $info2=json_decode(curl_exec($ch),true);
+		return array(
+			'usrname'      => sanitize_text_field( $info['name'] ?? '' ),
+			'sign'         => sanitize_text_field( $info['sign'] ?? '' ),
+			'isvip'        => ! empty( $info['vip']['status'] ),
+			'level'        => min( 6, absint( $info['level'] ?? 0 ) ),
+			'sex'          => sanitize_text_field( $info['sex'] ?? '' ),
+			'advanter'     => self::https( $info['face'] ?? '' ),
+			'birthday'     => sanitize_text_field( $info['birthday'] ?? '' ),
+			'play'         => absint( $stat['archive']['view'] ?? 0 ),
+			'attation'     => absint( $rel['following'] ?? 0 ),
+			'fans'         => absint( $rel['follower'] ?? 0 ),
+			'spacepicture' => self::https( $card['space']['l_img'] ?? '' ),
+			'archivecount' => absint( $card['archive_count'] ?? 0 ),
+		);
+	}
 
-        curl_setopt($ch, CURLOPT_URL, $url3); //Address to submit login
-        $info3=json_decode(curl_exec($ch),true);
+	/**
+	 * Fetch a page of the user's dynamics (posts), cached for 10 minutes.
+	 *
+	 * @param string $offset Dynamic ID to start after ('' for the newest).
+	 * @return array Cards, as returned by the API.
+	 */
+	public function getlive( $offset ) {
+		$offset = preg_replace( '/[^0-9]/', '', (string) $offset );
+		if ( ! $this->uid ) {
+			return array();
+		}
+		$key  = 'kratos_bili_dyn_' . $this->uid . '_' . ( $offset ? $offset : '0' );
+		$data = get_transient( $key );
+		if ( ! is_array( $data ) ) {
+			$data = self::api( "https://api.vc.bilibili.com/dynamic_svr/v1/dynamic_svr/space_history?visitor_uid={$this->uid}&host_uid={$this->uid}&offset_dynamic_id=" . ( $offset ? $offset : '0' ) );
+			set_transient( $key, $data, 10 * MINUTE_IN_SECONDS );
+		}
+		$cards = isset( $data['cards'] ) && is_array( $data['cards'] ) ? $data['cards'] : array();
 
-        curl_setopt($ch, CURLOPT_URL, $url4); //Address to submit login
-        $info4=json_decode(curl_exec($ch),true);
+		$this->hangpicture = self::https( $cards[0]['desc']['user_profile']['pendant']['image'] ?? '' );
+		// The API pages in tens; the 10th card's ID is the offset for the next page.
+		$next              = $cards[9]['desc']['dynamic_id_str'] ?? ( $cards[9]['desc']['dynamic_id'] ?? '' );
+		$this->next_url    = preg_replace( '/[^0-9]/', '', (string) $next );
+		return $cards;
+	}
+}
 
-        if (PHP_VERSION_ID < 80000) curl_close($ch);//Close connection
-
-        $this->usrname=$info["data"]["name"];
-        $this->sign=$info["data"]["sign"];
-        $this->isvip=$info["data"]["vip"]["status"];
-        $this->level=$info["data"]["level"];
-        $this->sex=$info["data"]["sex"];
-        $this->advanter=substr($info["data"]["face"],stripos($info["data"]["face"],":")+1);
-        $this->birthday= $info["data"]["birthday"];
-        /*Get other information*/
-        $this->play=$info2['data']['archive']['view'];
-        $this->attation=$info3['data']['following'];
-        $this->fans=$info3['data']['follower'];
-        $this->spacepicture=substr($info4['data']['space']['l_img'],stripos( $info4['data']['space']['l_img'],":")+1);
-        $this->archivecount=$info4['data']['archive_count'];
-
-    }
-
-    function getlive($id)
-    {
-        $url="https://api.vc.bilibili.com/dynamic_svr/v1/dynamic_svr/space_history?visitor_uid=$this->uid&host_uid=$this->uid&offset_dynamic_id=$id";
-        $ch = curl_init(); //Initialize curl module
-        curl_setopt($ch, CURLOPT_URL, $url); //Address to submit login
-        curl_setopt ($ch, CURLOPT_RETURNTRANSFER, 1);//This is key: return the fetched data as a file stream instead of outputting directly
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-            //Send request headers
-            "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.90 Safari/537.36",
-            "Referer: https://www.bilibili.com/",
-        ));
-        $info=json_decode(curl_exec($ch),true);
-        if (PHP_VERSION_ID < 80000) curl_close($ch);//Close connection
-        $this->hangpicture=$info["data"]["cards"][0]['desc']['user_profile']['pendant']['image'];
-        $this->hangpicture=substr($this->hangpicture,stripos($this->hangpicture,":")+1);
-        $this->next_url=$info["data"]["cards"][9]['desc']['dynamic_id'];
-        return $info["data"]["cards"];
-    }
-
-
-
-
-
-
+/**
+ * Shared, per-request BilibiliLive instance for the configured user.
+ *
+ * @return BilibiliLive
+ */
+function kratos_bilibili_profile() {
+	static $profile = null;
+	if ( null === $profile ) {
+		$profile = new BilibiliLive( kratos_option( 'bilibili_uid' ) );
+	}
+	return $profile;
 }

@@ -28,50 +28,63 @@ function excludeCat($query) {
 add_filter('pre_get_posts', 'excludeCat');
 
 
+/**
+ * Floating table of contents for posts with h2/h3 headings.
+ *
+ * Headings get anchor IDs (existing IDs are kept) and the TOC uses plain
+ * links, so it works without JavaScript. Dragging/closing the box is
+ * handled in static/js/kratos-extras.js.
+ */
 function article_index($content) {
-    $matches = array();
-    $ul_li = '';
-    $js='';//JS script
-    $r = '/<h([2-3]).*?\>(.*?)<\/h[2-3]>/is';
-    $i=0;
-    if(is_single() && preg_match_all($r, $content, $matches)) {
-        $onetitle=1;
-        $towtitle=1;
-        foreach($matches[1] as $key => $value) {
-            $title = trim(wp_strip_all_tags($matches[2][$key]));
-            $content = str_replace($matches[0][$key], '<h' . $value . ' id="title-' . $key . '">'.$matches[2][$key].'</h'.$value.'>', $content);
-            $title = esc_html($title);
-            if($value==2)
-            {
-                $ul_li .= '<li id="go-'.$key.'" title="'.esc_attr($title).'">'.$onetitle.":".$title."</li>\n";
-                $towtitle=1;
-                $onetitle++;
-            }
-            else
-            {
-                $ul_li .= '<li class="index-ul-li" id="go-'.$key.'" title="'.esc_attr($title).'">'.($onetitle-1).".".$towtitle.':'.$title."</li>\n";
-                $towtitle++;
-            }
-
-            $i++;
-        }
-        for($j=0;$j<$i;$j++)
-        {
-            $js.='document.querySelector("#go-'.$j.'").onclick = function(){
-                    document.querySelector("#title-'.$j.'").scrollIntoView(true);
-                };';
-        }
-        if(kratos_is_bibo()){
-            $content = "<div id=\"article-index\"><div id=\"article-index-move\">Article TOC<a id=\"category-close\">[x]</a></div>
-<ol id=\"index-ul\">" . $ul_li . "</ol>
-</div>".'<script type="text/javascript">'.$js.'</script>'.$content;
-        }else{
-            $content = "<div class='wow shake' id=\"article-index\"><div id=\"article-index-move\">Article TOC<a id=\"category-close\">[x]</a></div>
-<ol id=\"index-ul\">" . $ul_li . "</ol>
-</div>".'<script type="text/javascript">'.$js.'</script>'.$content;
-        }
+    if ( ! is_single() || ! in_the_loop() || ! is_main_query() || doing_filter( 'get_the_excerpt' ) ) {
+        return $content;
     }
-    return $content;
+    $items = array();
+    $h2    = 0;
+    $h3    = 0;
+    $content = preg_replace_callback(
+        '/<h([23])((?:\s[^>]*)?)>(.*?)<\/h\1>/is',
+        function ( $m ) use ( &$items, &$h2, &$h3 ) {
+            $level = (int) $m[1];
+            $attrs = $m[2];
+            $title = trim( wp_strip_all_tags( $m[3] ) );
+            if ( '' === $title ) {
+                return $m[0];
+            }
+            if ( preg_match( '/\sid=(["\'])(.*?)\1/i', $attrs, $id ) ) {
+                $anchor = $id[2];
+            } else {
+                $anchor = 'title-' . count( $items );
+                $attrs .= ' id="' . $anchor . '"';
+            }
+            if ( 2 === $level ) {
+                ++$h2;
+                $h3     = 0;
+                $number = $h2;
+            } else {
+                ++$h3;
+                $number = max( 1, $h2 ) . '.' . $h3;
+            }
+            $items[] = sprintf(
+                '<li class="%s"><a href="#%s" title="%s">%s: %s</a></li>',
+                3 === $level ? 'index-ul-li' : '',
+                esc_attr( $anchor ),
+                esc_attr( $title ),
+                esc_html( $number ),
+                esc_html( $title )
+            );
+            return '<h' . $level . $attrs . '>' . $m[3] . '</h' . $level . '>';
+        },
+        $content
+    );
+    if ( ! $items ) {
+        return $content;
+    }
+    $wow = ( ! kratos_is_bibo() && kratos_option( 'animal_load' ) ) ? ' class="wow shake"' : '';
+    $toc = '<nav id="article-index"' . $wow . ' aria-label="' . esc_attr__( 'Table of contents', 'kratos' ) . '">'
+        . '<div id="article-index-move">' . esc_html__( 'Article TOC', 'kratos' ) . ' <a id="category-close" href="#" role="button" aria-label="' . esc_attr__( 'Close', 'kratos' ) . '">[x]</a></div>'
+        . '<ol id="index-ul">' . implode( "\n", $items ) . '</ol></nav>';
+    return $toc . $content;
 }
 if(kratos_option('opencontent')) add_filter( 'the_content', 'article_index');
 

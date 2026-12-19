@@ -1,0 +1,22 @@
+/* Approximates the front-end post column in the block editor. */
+body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+	font-size: 16px;
+	line-height: 1.8;
+	color: #333;
+}
+a {
+	color: #00a2ff;
+}
+pre {
+	background: #2d2d2d;
+	color: #ccc;
+	padding: 1em;
+	border-radius: 4px;
+	overflow: auto;
+}
+blockquote {
+	border-left: 4px solid #ddd;
+	padding-left: 1em;
+	color: #666;
+}

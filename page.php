@@ -1,103 +1,14 @@
-<?php get_header(); ?>
-<?php if(kratos_is_bibo()){
-    include dirname(__FILE__)."/pages/bilibililive/BilibiliLive.php";
-    $bilibilUid=kratos_option('bilibili_uid');
-    $bilibililive=new BilibiliLive($bilibilUid);
- ?>
-    <div id="wrapper"  class="theme" style="background:url(<?php echo kratos_option('bibo_background')?>) no-repeat top center; padding-top:50px;background-color: white;background-attachment:fixed;background-size:100%;">
-    <header id="header" class="site-header">
-        <!-- Navigation End -->
-        <section class="banner bg" style="background-image: url(<?php echo $bilibililive->spacepicture?>)">
-            <div class="big-title">
-                <h1 class="big-title-h1" ><?php echo $bilibililive->usrname ?>
-                    <span id="h-gender" class="icon gender male"></span>
-                    <a href="//www.bilibili.com/html/help.html#k" target="_blank" lvl="<?php echo $bilibililive->level ?>" class="h-level m-level"></a>
-                    <?php
-                    if($bilibililive->isvip){
-                        ?>
-                        <a href="//account.bilibili.com/account/big" target="_blank" class="h-vipType">Annual VIP</a>
-                    <?php }?>
-                </h1>
-                <h3 class="big-title-h3 tips-top" aria-label="<?php echo $bilibililive->sign ?>" id="yiyan"><?php echo $bilibililive->sign ?>
-                    <br></h3>
-            </div>
-            <div class="contactme">
-                <a href="https://space.bilibili.com/<?php echo $bilibilUid?>"><div class="weixin">Follow</div></a>
-                <a class="qq" href="https://message.bilibili.com/#whisper/mid<?php echo $bilibilUid?>">Message</a>
-            </div>
-        </section>
-        <div class="touxiang">
-            <a href="https://space.bilibili.com/<?php echo $bilibilUid?>" target="_top">
-                <img src="<?php echo $bilibililive->advanter ?>" alt="Avatar"></a>
-            <span class="renzheng" style="background-image:url(<?php echo  bloginfo('template_url').'/pages/';?>bilibililive/images/icon2.png);"></span>
-        </div>
-        <div class="banner-item width">
-            <a class="active" href="https://space.bilibili.com/<?php echo $bilibilUid?>">Homepage</a>
-            <a href="https://space.bilibili.com/<?php echo $bilibilUid?>/album">Album</a></div>
-    </header>
-    <div id="kratos-blog-post">
-<?php }?>
-    <div id="container" class="container">
-        <div class="row">
-            <?php
-            $layout = get_post_meta(get_the_ID(), '_kratos_page_layout', true);
-            if(!$layout || $layout == 'default') $layout = kratos_option('page_side_bar');
-            ?>
-            <?php if($layout == 'left_side'){ ?>
-                <aside id="kratos-widget-area" class="col-md-4 hidden-xs hidden-sm scrollspy">
-                    <div id="sidebar" class="affix-top">
-                        <?php dynamic_sidebar('sidebar_tool'); ?>
-                    </div>
-                </aside>
-            <?php } ?>
-            <?php if(kratos_is_bibo()){?>
-                <section id="main" class='col-md-12'>
-            <?php }else{?>
-                <section id="main" class='<?php echo ($layout=='center')?'col-md-12':'col-md-8'; ?>'>
-            <?php }?>
-            <?php if(have_posts()){the_post(); ?>
-                <article>
-                    <div class="kratos-hentry kratos-post-inner clearfix">
-                        <header class="kratos-entry-header">
-                            <h1 class="kratos-entry-title text-center"><?php the_title(); ?></h1>
-                        </header>
-                        <div class="kratos-post-content"><?php the_content(); ?></div>
-                        <?php if(kratos_option('page_cc')){ ?>
-                        <div class="kratos-copyright text-center clearfix">
-                            <h5>This work is licensed under a <a rel="license nofollow" target="_blank" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.</h5>
-                        </div>
-                        <?php } ?>
-                        <?php if(kratos_option('page_like_donate')||kratos_option('page_share')){ ?>
-                        <footer class="kratos-entry-footer clearfix">
-                            <div class="post-like-donate text-center clearfix" id="post-like-donate"><?php
-                                if(kratos_option('page_like_donate')) echo '<a href="javascript:;" class="Donate"><i class="fa fa-bitcoin"></i>Donate</a>';
-                                if(kratos_option('page_share')){
-                                    echo '<a href="javascript:;" class="Share"><i class="fa fa-share-alt"></i>Share</a>';
-                                    require_once(get_template_directory().'/inc/share.php');
-                                } ?>
-                            </div>
-                        </footer>
-                            
-                        <?php } ?>
-                    </div>
-                    <?php comments_template(); ?>
-                </article>
-            <?php } ?>
-            </section>
-            <?php if(!kratos_is_bibo()){?>
-                <?php if($layout == 'right_side'){ ?>
-                <aside id="kratos-widget-area" class="col-md-4 hidden-xs hidden-sm scrollspy">
-                    <div id="sidebar" class="affix-top">
-                        <?php dynamic_sidebar('sidebar_tool'); ?>
-                    </div>
-                </aside>
-                <?php }?>
-            <?php } ?>
-        </div><?php
-        if(current_user_can('manage_options')&&is_single()||is_page()){ ?><div class="cd-tool text-center"><div class="<?php if(kratos_option('cd_weixin')) echo 'edit-box2 '; ?>edit-box"><?php echo edit_post_link('<span class="fa fa-pencil"></span>'); ?></div></div><?php } ?>
-        </div>
-    </div>
-<?php if(kratos_is_bibo()){?>
-    </div>
-<?php }?>
-<?php get_footer(); ?>
+<?php
+/**
+ * A page.
+ */
+get_header();
+kratos_layout_open( 'page' );
+
+while ( have_posts() ) {
+	the_post();
+	get_template_part( 'template-parts/content/page' );
+}
+
+kratos_layout_close( 'page' );
+get_footer();

@@ -1,38 +1,50 @@
 <?php
 /**
-template name: Bilibili Anime Tracking Template
-*/
-get_header(); ?>
+ * Template Name: Bilibili Anime Tracking Template
+ *
+ * The anime the site owner follows on Bilibili, with watch progress.
+ */
+require_once get_template_directory() . '/pages/bilibili/bilibiliAnime.php';
 
-<div id="container" class="container" >
-    <div class="page-header">
-        <h1>My Anime List
-         <?php
-             require_once ("bilibili/bilibiliAnime.php");
-             $bili=new bilibiliAnime(kratos_option('bilibili_uid'),kratos_option('bilibili_cookie'));
-            echo "<small>Currently following ".$bili->sum." series, keep it up!</small></h1></div><div class=\"bilibili\">";
-            function precentage($str1,$str2)
-            {
-                if(is_numeric($str1) && is_numeric($str2)) return $str1/$str2*100;
-                else if ($str1=="No record!") return 0;
-                else return 100;
-            }
-            for($i=0;$i<$bili->sum;$i++)
-            {
-                echo "<a class=\"bgm-item\" href=\"https://www.bilibili.com/bangumi/play/ss".$bili->season_id[$i]."/ \" target=\"_blank\"><div class=\"bgm-item-thumb\" style=\"background-image:url(".$bili->image_url[$i].")\"></div><div class=\"bgm-item-info\"><span class=\"bgm-item-titlemain\">".$bili->title[$i]."</span><span class=\"bgm-item-title\">".$bili->evaluate[$i]."</span></div><div class=\"bgm-item-statusBar-container\"><div class=\"bgm-item-statusBar\" style=\"width:".precentage($bili->progress[$i],$bili->total[$i])."%\"></div>Progress ".$bili->progress[$i]."/". $bili->total[$i]."</div></a>";
-            }
-        ?>
-    </div>
-  </div>
+$kratos_anime = new bilibiliAnime( kratos_option( 'bilibili_uid' ), kratos_option( 'bilibili_cookie' ) );
 
-<?php get_footer(); ?>
-
-
-
-
-
-
-
-
-
-
+get_header();
+?>
+<div id="kratos-blog-post">
+	<div id="container" class="container">
+		<div class="page-header">
+			<h1><?php the_title(); ?>
+				<small>
+				<?php
+				printf(
+					/* translators: %s: number of series. */
+					esc_html( _n( 'Currently following %s series, keep it up!', 'Currently following %s series, keep it up!', $kratos_anime->sum, 'kratos' ) ),
+					esc_html( number_format_i18n( $kratos_anime->sum ) )
+				);
+				?>
+				</small>
+			</h1>
+		</div>
+		<div class="bilibili">
+			<?php foreach ( $kratos_anime->items as $item ) : ?>
+				<?php
+				$percent  = bilibiliAnime::percent( $item );
+				$progress = 'done' === $item['progress'] ? __( 'Finished', 'kratos' ) : ( '' === $item['progress'] ? __( 'Not started', 'kratos' ) : $item['progress'] . ' / ' . $item['total'] );
+				?>
+				<a class="bgm-item" href="<?php echo esc_url( 'https://www.bilibili.com/bangumi/play/ss' . $item['season_id'] . '/' ); ?>" target="_blank" rel="noopener">
+					<div class="bgm-item-thumb" style="background-image:url(<?php echo esc_url( $item['cover'] ); ?>)"></div>
+					<div class="bgm-item-info">
+						<span class="bgm-item-titlemain"><?php echo esc_html( $item['title'] ); ?></span>
+						<span class="bgm-item-title"><?php echo esc_html( $item['evaluate'] ); ?></span>
+					</div>
+					<div class="bgm-item-statusBar-container">
+						<div class="bgm-item-statusBar" style="width:<?php echo (int) $percent; ?>%"></div>
+						<?php echo esc_html( sprintf( __( 'Progress %s', 'kratos' ), $progress ) ); ?>
+					</div>
+				</a>
+			<?php endforeach; ?>
+		</div>
+	</div>
+</div>
+<?php
+get_footer();

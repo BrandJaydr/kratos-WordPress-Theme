@@ -19,6 +19,8 @@ The root directory contains the core WordPress theme templates and essential doc
 | `page.php` | The default template for static WordPress pages. |
 | `single.php` | The template for displaying individual blog posts. |
 | `style.css` | The main stylesheet. Also contains theme metadata (Version, Author, etc.). |
+| `theme.json` | Block editor settings: colour palette, gradients, font sizes, spacing and content widths. |
+| `template-parts/` | **Directory:** Reusable template parts loaded with `get_template_part()` (see below). |
 | `inc/` | **Directory:** Contains core theme logic, functional components, and integrated "plugins". |
 | `pages/` | **Directory:** Custom page templates for archives, links, Bilibili tracking, and more. |
 | `static/` | **Directory:** Static assets including CSS, JavaScript, fonts, and images. |
@@ -42,7 +44,7 @@ This directory houses the functional "guts" of the theme, organized into logical
 | `theme-options/` | The underlying framework that powers the theme's settings panel. |
 | `tinymce-advanced/` | Enhancements for the WordPress Classic Editor (TinyMCE). |
 | `avatars.php` | Manages local avatar uploads and Gravatar server mirrors. |
-| `core.php` | Theme initialization, script/style enqueuing, and sitemap generation logic. |
+| `core.php` | Theme initialization (theme supports, menus, text domain), style switching and sitemap generation. |
 | `imgcfg.php` | Handles homepage banners (carousels) and post thumbnail logic. |
 | `myfunction.php` | A collection of utility functions (word counts, category filters, email alerts). |
 | `post.php` | Logic for post view counts, the "Love" (like) button, and password protection. |
@@ -53,8 +55,20 @@ This directory houses the functional "guts" of the theme, organized into logical
 | `widgets.php` | Definitions for custom sidebar widgets (e.g., about me, social links). |
 | `OwO.json` | Configuration data for the "OwO" emoticon picker. |
 | `buttons/` | **Directory:** JavaScript and assets for custom editor buttons (shortcodes). |
-| `content-templates/` | **Directory:** Modular templates for different post formats (Standard, Status/Diary). |
-| `single-templates/` | **Directory:** Templates for individual post views based on format. |
+| `assets.php` | Registers and enqueues every front-end style and script, builds the dynamic inline CSS from theme options, and passes settings to JavaScript. |
+| `helpers.php` | Shared helpers: `kratos_is_bibo()`, layout/sidebar resolution, `kratos_layout_open()`/`kratos_layout_close()`, body classes, the menu fallback. |
+| `friend-links.php` | Friend-link application form handler (nonce, honeypot, moderation queue). |
+
+---
+
+## `template-parts/` - Reusable Template Parts
+Every top-level template is assembled from these parts. Child themes can override any of them.
+
+- `header/`: `site-header.php` (sidebar profile and navigation), `hero.php` (banner).
+- `footer/`: `social.php`, `tools.php` (back-to-top, style switch), `live2d.php`.
+- `layout/`: `open.php`/`close.php` (the page wrapper for both the standard and Bibo layouts), `sidebar.php`, `archive-header.php`, `edit-link.php`.
+- `content/`: post cards for the index (`content.php`, `content-status.php`, `status-card.php`, `excerpt.php`), single views (`single.php`, `single-status.php`), and shared pieces (`post-meta.php`, `post-navigation.php`, `license.php`, `actions.php`, `page.php`, `link-apply-form.php`).
+- `bibo/`: `profile.php` and `aside.php` for the Bibo (dynamic wall) layout.
 
 ---
 
@@ -72,10 +86,11 @@ Specific layouts for unique site features.
 ## `static/` - Theme Assets
 Organization of non-PHP assets.
 
-- **`css/`**: Contains Bootstrap, Animate.css, Prism.js styles, and custom login styling.
+- **`css/`**: Contains Bootstrap, Animate.css, Prism.js styles, custom login styling, `kratos-layout.css` (styles for the template parts) and `editor-style.css` (block editor styles).
 - **`fonts/`**: Houses the Font Awesome icon font files.
 - **`js/`**: Core JavaScript files:
     - `kratos.js`: Primary theme logic and event handlers.
+    - `kratos-extras.js`: Table of contents, title swap, click words and plugin initialisation (re-run after PJAX loads).
     - `pjax.js`: Handles fast, no-refresh page transitions.
     - `prism.js`: Lightweight code highlighting for the frontend.
     - `wow.min.js`: Triggers CSS animations on scroll.
