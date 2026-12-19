@@ -1,376 +1,273 @@
 <?php
-/*
-Plugin Name: Live2D Model Settings
-Description: Used to set up the Live2D model
-*/
+/**
+ * "Theme Tools" admin page (Settings > Theme Tools): Live2D settings, friend-link
+ * applications, email subscribers and optional image resource packs.
+ *
+ * Every form is nonce-protected and capability-checked. The previous version had
+ * no CSRF protection at all (a malicious link opened by an admin could rewrite the
+ * Live2D JavaScript served to every visitor), downloaded ZIP files and extracted
+ * them unchecked into the theme, and could unpack a remote archive into the web
+ * root.
+ *
+ * @package Kratos
+ */
 
+defined( 'ABSPATH' ) || exit;
 
-define('FILE_PATH', dirname(__FILE__));
-
-//Get JS File Content
-function getjs()
-{
-    try{
-        //Read File Content
-        $js=fopen(FILE_PATH.'/waifu-tips.js','r') or die("Unable to open file");
-        $content=fread($js,filesize(FILE_PATH.'/waifu-tips.js'));
-        fclose($js);
-        return $content;
-    }catch (Exception $e)
-    {
-        return "It seems there is a problem, the JS content could not be retrieved. Please check if PHP has read/write permissions for this file!";
-    }
+if ( ! defined( 'FILE_PATH' ) ) {
+	define( 'FILE_PATH', __DIR__ ); // Kept for backwards compatibility with child themes.
 }
 
-//Save JS File Content
-function savejs($content)
-{
-    $content=stripslashes($content);//Character unescaping
-    try{
-        //Read File Content
-        $js=fopen(FILE_PATH.'/waifu-tips.js','w') or die(0);
-        fwrite($js,$content);
-        fclose($js);
-        return 1;
-    }catch (Exception $e)
-    {
-        return 0;
-    }
-
+/**
+ * Remote image packs published by the original theme author (served over HTTPS
+ * via jsDelivr). Only image files are ever extracted from them.
+ *
+ * @return array[]
+ */
+function kratos_tools_resource_packs() {
+	$base = 'https://cdn.jsdelivr.net/gh/xiaoyou66/Kratos-@3.0/';
+	$img  = get_template_directory() . '/static/images/';
+	return array(
+		'thumb_anime'    => array( 'Default anime post backgrounds', $base . 'thumb.zip', $img . 'thumb/' ),
+		'thumb_bilibili' => array( 'Bilibili post backgrounds', $base . 'bilibili.zip', $img . 'thumb/' ),
+		'avatar_male'    => array( 'Anime male avatars', $base . 'avatarman.zip', $img . 'avatar/' ),
+		'avatar_female'  => array( 'Anime female avatars', $base . 'avatarwoman.zip', $img . 'avatar/' ),
+		'smilies'        => array( 'Comment emoji images (OwO)', $base . 'smile.zip', $img . 'smilies/' ),
+	);
 }
 
-//Download Image
-function downloadimg($url,$imgpath)
-{
-    curlGet($url, $imgpath.'1.zip');//Download
-    unzip($imgpath.'1.zip',$imgpath);//Extract
-    unlink($imgpath.'1.zip');//Delete
+/**
+ * Download a ZIP and extract only image files from it.
+ *
+ * @param string $url  HTTPS URL of the archive.
+ * @param string $dest Destination directory inside the theme.
+ * @return int|WP_Error Number of images written.
+ */
+function kratos_install_image_pack( $url, $dest ) {
+	if ( ! class_exists( 'ZipArchive' ) ) {
+		return new WP_Error( 'kratos_no_zip', 'The PHP zip extension is not available on this server.' );
+	}
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	$tmp = download_url( $url, 120 );
+	if ( is_wp_error( $tmp ) ) {
+		return $tmp;
+	}
+	$zip = new ZipArchive();
+	if ( true !== $zip->open( $tmp ) ) {
+		wp_delete_file( $tmp );
+		return new WP_Error( 'kratos_bad_zip', 'The downloaded file is not a valid ZIP archive.' );
+	}
+	wp_mkdir_p( $dest );
+	$written = 0;
+	for ( $i = 0; $i < $zip->numFiles; $i++ ) {
+		$name = (string) $zip->getNameIndex( $i );
+		if ( ! preg_match( '/\.(png|jpe?g|gif|webp)$/i', $name ) ) {
+			continue; // Never extract scripts, PHP or anything else.
+		}
+		$parts = array_filter(
+			array_map( 'sanitize_file_name', explode( '/', str_replace( '\\', '/', $name ) ) ),
+			function ( $part ) {
+				return '' !== $part && '.' !== $part && '..' !== $part;
+			}
+		);
+		if ( ! $parts ) {
+			continue;
+		}
+		$target = trailingslashit( $dest ) . implode( '/', $parts );
+		wp_mkdir_p( dirname( $target ) );
+		$data = $zip->getFromIndex( $i );
+		if ( false !== $data && false !== file_put_contents( $target, $data ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+			++$written;
+		}
+	}
+	$zip->close();
+	wp_delete_file( $tmp );
+	return $written;
 }
 
-//Live2D Model Settings Interface
+/**
+ * Whether the current user may edit the Live2D script file.
+ *
+ * @return bool
+ */
+function kratos_tools_can_edit_js() {
+	return current_user_can( 'edit_themes' ) && current_user_can( 'unfiltered_html' );
+}
+
+/**
+ * Process a submitted tools form.
+ *
+ * @return array[] Notices as [ type, message ].
+ */
+function kratos_tools_handle_post() {
+	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || empty( $_POST['kratos_tool'] ) ) {
+		return array();
+	}
+	check_admin_referer( 'kratos_tools' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'You are not allowed to do this.', 403 );
+	}
+	$tool    = kratos_request_text( 'kratos_tool', 'post' );
+	$notices = array();
+
+	switch ( $tool ) {
+		case 'live2d':
+			if ( ! kratos_tools_can_edit_js() ) {
+				$notices[] = array( 'error', 'Editing theme files is disabled on this site.' );
+				break;
+			}
+			$js = isset( $_POST['live2d-setting'] ) ? wp_unslash( $_POST['live2d-setting'] ) : ''; // phpcs:ignore -- raw JavaScript by a user with unfiltered_html + edit_themes
+			$ok = false !== file_put_contents( __DIR__ . '/waifu-tips.js', $js ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			$notices[] = $ok ? array( 'success', 'Live2D settings saved (clear any page cache for them to take effect).' ) : array( 'error', 'Could not write waifu-tips.js. Check file permissions.' );
+			break;
+
+		case 'subscriber_add':
+			$notices[] = emaillist_add( kratos_request_text( 'email', 'post' ) ) ? array( 'success', 'Subscriber added.' ) : array( 'warning', 'Invalid address, or it is already subscribed.' );
+			break;
+
+		case 'subscriber_remove':
+			$notices[] = emaillist_remove( kratos_request_text( 'email', 'post' ) ) ? array( 'success', 'Subscriber removed.' ) : array( 'warning', 'Subscriber not found.' );
+			break;
+
+		case 'link_approve':
+			$notices[] = kratos_approve_link_application( kratos_request_text( 'application', 'post' ) ) ? array( 'success', 'Friend link added and the applicant notified.' ) : array( 'error', 'Could not approve that application.' );
+			break;
+
+		case 'link_delete':
+			kratos_delete_link_application( kratos_request_text( 'application', 'post' ) );
+			$notices[] = array( 'success', 'Application deleted.' );
+			break;
+
+		case 'packs':
+			$packs   = kratos_tools_resource_packs();
+			$chosen  = isset( $_POST['packs'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['packs'] ) ) : array();
+			$replace = ! empty( $_POST['replace'] );
+			foreach ( array_intersect( $chosen, array_keys( $packs ) ) as $key ) {
+				list( $label, $url, $dest ) = $packs[ $key ];
+				if ( $replace && 'smilies' !== $key ) {
+					foreach ( (array) glob( $dest . '*.{png,jpg,jpeg,gif,webp}', GLOB_BRACE ) as $old ) {
+						wp_delete_file( $old );
+					}
+				}
+				$result    = kratos_install_image_pack( $url, $dest );
+				$notices[] = is_wp_error( $result )
+					? array( 'error', $label . ': ' . $result->get_error_message() )
+					: array( 'success', sprintf( '%s: %d images installed.', $label, $result ) );
+			}
+			if ( ! $notices ) {
+				$notices[] = array( 'warning', 'Select at least one pack.' );
+			}
+			break;
+	}
+	return $notices;
+}
+
+/**
+ * Render the tools page.
+ */
 function live2d_option_page() {
-    //Determine if there is data submission
-    if(!empty($_POST)) {
-        //Live2D Settings
-        if(!empty($_POST['live2d-setting'])) {
-            if (savejs($_POST['live2d-setting'])) {
-                ?>
-                <div id="message" class="updated">
-                    <p><strong>Data saved (clear cache for settings to take effect)</strong></p>
-                </div>
-                <?php
-            } else {
-                ?>
-                <div id="message" class="updated">
-                    <p><strong>Failed to save data</strong></p>
-                </div>
-                <?php
-            }
-        }
-        //Email Subscription Settings
-        if(!empty($_POST['email_list'])) {
-            if(emaillist_add($_POST['email_list'])==1) {
-                ?>
-                <div id="message" class="updated">
-                    <p><strong>Record added successfully</strong></p>
-                </div>
-                <?php
-            }
-            else
-            {
-                 ?>
-                 <div id="message" class="updated">
-                     <p><strong>Record already exists</strong></p>
-                 </div>
-                 <?php
-            }
-        }
-        //Delete Subscribed User
-        if(!empty($_POST['delete']))
-        {
-            if(emaillist_remove($_POST['delete'])==0)
-            {
-                ?>
-                <div id="message" class="updated">
-                    <p><strong>Subscriber not found</strong></p>
-                </div>
-                <?php
-            }
-            else
-            {
-                ?>
-                <div id="message" class="updated">
-                    <p><strong>Subscriber removed from list</strong></p>
-                </div>
-                <?php
-            }
-        }
-        //Download Image resources
-        if($_POST['download']) {
-            $imgpath=dirname(dirname(dirname(__FILE__))).'/static/images/thumb/';
-            $filelist=getfilecouts($imgpath.'*');
-            if($_POST['donman'] || $_POST['bilibili'])
-            {
-                foreach ($filelist as $filename)
-                {
-                    unlink($filename);
-                }
-            }
-            //Delete all images in the directory
-            if($_POST['donman']) {
-                //Batch delete images
-                downloadimg('https://cdn.jsdelivr.net/gh/xiaoyou66/Kratos-@3.0/thumb.zip',$imgpath)
-                ?>
-                <div id="message" class="updated">
-                    <p><strong>Anime image resources downloaded. Success is not guaranteed; please refresh the homepage to check.</strong></p>
-                </div>
-                <?php
-            }
-            if($_POST['bilibili']) {
-                downloadimg('https://cdn.jsdelivr.net/gh/xiaoyou66/Kratos-@3.0/bilibili.zip',$imgpath);
-                ?>
-                <div id="message" class="updated">
-                    <p><strong>Bilibili image resources downloaded. Success is not guaranteed; please refresh the homepage to check.</strong></p>
-                </div>
-                <?php
-            }
-            //Live2D Settings
-            $blogpath=$_SERVER['DOCUMENT_ROOT'] ;
-        }
-        /*Download Avatar*/
-        if($_POST['downloadavatar']) {
-            $imgpath=dirname(dirname(dirname(__FILE__))).'/static/images/avatar/';
-            $filelist=getfilecouts($imgpath.'*');
-            if($_POST['man'] || $_POST['woman'])
-            {
-                foreach ($filelist as $filename)
-                {
-                    unlink($filename);
-                }
-            }
-            //Delete all images in the directory
-            if($_POST['man']) {
-                //Batch delete images
-                downloadimg('https://cdn.jsdelivr.net/gh/xiaoyou66/Kratos-@3.0/avatarman.zip',$imgpath)
-                ?>
-                <div id="message" class="updated">
-                    <p><strong>Anime male avatars downloaded. Success is not guaranteed; please refresh the homepage to check.</strong></p>
-                </div>
-                <?php
-            }
-            if($_POST['woman']) {
-                downloadimg('https://cdn.jsdelivr.net/gh/xiaoyou66/Kratos-@3.0/avatarwoman.zip',$imgpath);
-                ?>
-                <div id="message" class="updated">
-                    <p><strong>Anime female avatars downloaded. Success is not guaranteed; please refresh the homepage to check.</strong></p>
-                </div>
-                <?php
-            }
-        }
-        if($_POST['downlive2d']) {
-            downloadimg('https://cdn.jsdelivr.net/gh/xiaoyou66/Kratos-@3.0/live2d.zip',$_SERVER['DOCUMENT_ROOT'].'/');
-            ?>
-            <div id="message" class="updated">
-                <p><strong>Live2D resources downloaded. Success is not guaranteed; please check yourself.</strong></p>
-            </div>
-            <?php
-        }
-        /*Emoji Pack Download*/
-        if($_POST['downloadsmilies'])
-        {
-            $smilepath=dirname(dirname(dirname(__FILE__))).'/static/images/smilies/';
-            $owo=dirname(dirname(__FILE__))."/OwO.json";
-            if(!file_exists($smilepath."tieba/")) downloadimg('https://cdn.jsdelivr.net/gh/xiaoyou66/Kratos-@3.0/smile.zip', $smilepath);
-            $url="";
-            if($_POST['tieba']) $url.="1";
-            if($_POST['face'])  $url?$url.=",2":$url.="2";
-            if($_POST['zhihu']) $url?$url.=",3":$url.="3";
-            if($_POST['bilibili']) $url?$url.=",4":$url.="4";
-            if($_POST['tv']) $url?$url.=",5":$url.="5";
-            if(file_exists($owo)) unlink($owo);
-            curlGet("http://api.xiaoyou66.com/theme/OwO/?id=".$url,$owo);
-            ?>
-            <div id="message" class="updated">
-                <p><strong>Emoji pack downloaded. Success is not guaranteed; please check yourself.</strong></p>
-            </div>
-            <?php
-        }
-        /*Friend link review processing*/
-        /*Approve Application*/
-        if($_POST['approve']){
-            global $wpdb;
-            //Get Database Prefix
-            global $table_prefix;
-            $data=[];
-            $data['link_name']=$_POST['name'];
-            $data['link_url']=$_POST['web'];
-            $data['link_description']=$_POST['introduce'];
-            $data['link_image']=$_POST['avater'];
-//    $wpdb->insert($table_name, array('album' => "$_POST['album']", 'artist' => "$_POST['artist']"));
-            //Insert friend link data into the database
-            $wpdb->insert($table_prefix.'links',$data);
-            //Delete This Content
-            $delete=$_POST['aselect']."]!!";
-            update_option('application_list',str_replace($delete,"",esc_attr(get_option('application_list'))));
-            //Send email notification to applicant
-            $to=$_POST['mail'];
-            $subject = 'Friend Link Application Approved!';
-            $message='Hello, your friend link application has been approved! <br> -------- <br> This email is automatically sent by the system; if you do not know what it is about, you can ignore it.';
-            $headers = 'Content-type: text/html';
-            wp_mail($to,$subject,$message,$headers);
-            ?>
-            <div id="message" class="updated">
-                <p><strong>Added successfully</strong></p>
-            </div>
-            <?php
-        }
-        /*Delete Application*/
-        if($_POST['adelete']) {
-            //First Get Content to be Deleted
-            $delete=$_POST['aselect']."]!!";
-            update_option('application_list',str_replace($delete,"",esc_attr(get_option('application_list'))));
-            ?>
-            <div id="message" class="updated">
-                <p><strong>Application deleted</strong></p>
-            </div>
-            <?php
-        }
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$notices = kratos_tools_handle_post();
+	$action  = admin_url( 'options-general.php?page=live2d-plugin' );
+	$field   = function ( $tool ) {
+		wp_nonce_field( 'kratos_tools' );
+		echo '<input type="hidden" name="kratos_tool" value="' . esc_attr( $tool ) . '">';
+	};
+	?>
+	<div class="wrap">
+		<h1>Theme Tools</h1>
+		<?php foreach ( $notices as $notice ) : ?>
+			<div class="notice notice-<?php echo esc_attr( $notice[0] ); ?> is-dismissible"><p><?php echo esc_html( $notice[1] ); ?></p></div>
+		<?php endforeach; ?>
 
-    }
-    ?>
-    <style>
-        .title{margin-bottom: 5px}
-        .savejs{margin: 0px;}
-    </style>
-<script type='text/javascript' src='https://cdn.bootcss.com/jquery/3.1.1/jquery.min.js?ver=2.1.4'></script>
-<div style="overflow-y: scroll">
-    <h1>Other Theme Settings</h1><br>
-    <div>
-        <form action="" method="post" id="live2d-options-form">
-            <div><div class="title"><h4>Live2D Model Settings</h4> Read directly from and saved as a JS file. Do not modify areas other than settings!</div>
-                <textarea  rows="6" cols="150" name="live2d-setting"><?php echo getjs() ?></textarea>
-            </div>
-            <input class="savejs" type="submit" name="savejs" value="Save JS File" />
-        </form>
-    </div>
-    <div>
-        <form action="" method="post" id="email-options-form">
-            <?php wp_nonce_field('kratos_admin_options-update'); ?>
-            <div><div class="title"><h4>Friend Link Application Processing</h4></div>Select an applicant from the dropdown to edit their details.</div>
-            <p>Applicant List
-                <select name="aselect" id="aselect">
-                    <?php
-                        //First Get All Applicants
-                        $application=esc_attr(get_option('application_list'));
-                        $applications=explode("]!!",$application);
-                        foreach ($applications as $key)
-                            echo "<option value='$key'>".explode("!!]",$key)[0]."</option>"
-                    ?>
-                </select>
-            </p>
-            <p>
-                Name:<input type="text" id="name" name="name"/><br>
-                URL:<input type="text" id="web" name="web"/><br>
-                Intro:<input type="text" id="introduce" name="introduce"/><br>
-                Avatar:<input type="text" id="avater" name="avater"/><br>
-                Email:<input type="text" id="mail" name="mail"/><br>
-            </p>
-            <p>
-                <input class="savejs" type="submit" name="approve" value="Approve" />
-                <input class="savejs" type="submit" name="adelete" value="Delete Application" />
-            </p>
-        </form>
-        <script language="javascript" type="text/javascript">
-            $(document).ready(function(){
-                var data=$(this).find("option").first().val();
-                datas=data.split('!!]');
-                $("#name").val(datas[0]);
-                $("#web").val(datas[1]);
-                $("#introduce").val(datas[2]);
-                $("#avater").val(datas[3]);
-                $("#mail").val(datas[4]);
-                $('#aselect').change(function(){
-                    var data=$(this).children('option:selected').val();
-                    datas=data.split('!!]');
-                    $("#name").val(datas[0]);
-                    $("#web").val(datas[1]);
-                    $("#introduce").val(datas[2]);
-                    $("#avater").val(datas[3]);
-                    $("#mail").val(datas[4]);
-                })
-            })
-        </script>
-    </div>
-    <div>
-        <form action="" method="post" id="email-options-form">
-            <?php wp_nonce_field('kratos_admin_options-update'); ?>
-            <div><div class="title"><h4>Email Subscription Settings</h4></div>Lists all subscribers, one per line. Validity is not checked upon addition.</div>
-                <textarea  rows="6" cols="50" name="email_lists"><?php $arr=explode(",",esc_attr(get_option('email_list')));$i=1;foreach ($arr as $item ){if($item){echo $i.':'.$item."\n";}$i++;}?></textarea>
-            <p>
-            Add subscriber:<input type="text" id="email_list" name="email_list"/>
-            <input class="savejs" type="submit" name="submit1" value="Add to Subscription List" /><br>
-            </p>
-            <p>
-            Delete subscriber:<input type="text" id="delete" name="delete"/>
-            <input class="savejs" type="submit" name="submit2" value="Remove from Subscription List" />
-            </p>
-        </form>
-    </div>
-    <div>
-        <form action="" method="post">
-            <div class="title"><h4>Background Image Resource Pack Download</h4>Select your preferred type (<span style="color:red;">Note: Existing images, including uploads, will be deleted. If both are selected, all will be downloaded.</span>)</div>
-            <p><div>Default Anime Images:<input type="checkbox" name="donman"/> Bilibili:<input type="checkbox" name="bilibili" /></div></p>
-            <p><input type="submit" name="download" value="Start Download"/></p>
-        </form>
-    </div>
-    <div>
-        <form action="" method="post">
-            <div class="title"><h4>Random Avatar Download</h4>Select your preferred type (<span style="color:red;">Note: Existing avatars, including uploads, will be deleted. If both are selected, all will be downloaded.</span>)</div>
-            <p><div>Anime Male Avatar:<input type="checkbox" name="man"/> Anime Female Avatar:<input type="checkbox" name="woman" /></div></p>
-            <p><input type="submit" name="downloadavatar" value="Start Download"/></p>
-         </form>
-    </div>
-    <?php
-    if(!file_exists($_SERVER['DOCUMENT_ROOT'] .'/live2d-api/')) {
-        ?>
-        <div>
-            <form action="" method="post">
-                <div class="title"><h4>Live2D API Download</h4>Designed for beginners. The original API is large, so this is a simplified version.</div>
-                <span style="color:red;">Note: This feature disappears after downloading. Refresh the homepage to see the character. If it doesn't appear, try switching characters. If characters appear, it's successful. If it fails, delete the live2d-api directory from the root.</span>
-                <p><input type="submit" name="downlive2d" value="Start Download"/></p>
-            </form>
-        </div>
-        </div>
-        <?php
-    }?>
-    <div>
-        <form action="" method="post">
-            <div class="title"><h4>Emoji Pack Download</h4>Select your preferred type (<span style="color:red;">Existing emoji packs will be deleted. Select at least one.</span>)</div>
-            <p><div>
-                Tieba Bubbles:<input type="checkbox" name="tieba"/>
-                Emoticons:<input type="checkbox" name="face" />
-                Zhihu Emojis:<input type="checkbox" name="zhihu" />
-                Bilibili Emojis:<input type="checkbox" name="bilibili" />
-                Bilibili TV Emojis:<input type="checkbox" name="tv" />
-            </div></p>
-            <p><input type="submit" name="downloadsmilies" value="Start Download"/></p>
-        </form>
-    </div>
-<?php
+		<h2>Friend Link Applications</h2>
+		<?php $apps = kratos_get_link_applications(); ?>
+		<?php if ( ! $apps ) : ?>
+			<p>No pending applications.</p>
+		<?php else : ?>
+			<table class="widefat striped">
+				<thead><tr><th>Name</th><th>Website</th><th>Intro</th><th>Avatar</th><th>Email</th><th></th></tr></thead>
+				<tbody>
+				<?php foreach ( $apps as $id => $app ) : ?>
+					<tr>
+						<td><?php echo esc_html( $app['name'] ); ?></td>
+						<td><a href="<?php echo esc_url( $app['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $app['url'] ); ?></a></td>
+						<td><?php echo esc_html( $app['intro'] ); ?></td>
+						<td><?php if ( $app['avatar'] ) : ?><img src="<?php echo esc_url( $app['avatar'] ); ?>" alt="" width="32" height="32" referrerpolicy="no-referrer"><?php endif; ?></td>
+						<td><?php echo esc_html( $app['email'] ); ?></td>
+						<td>
+							<form method="post" action="<?php echo esc_url( $action ); ?>" style="display:inline">
+								<?php $field( 'link_approve' ); ?>
+								<input type="hidden" name="application" value="<?php echo esc_attr( $id ); ?>">
+								<?php submit_button( 'Approve', 'primary small', 'submit', false ); ?>
+							</form>
+							<form method="post" action="<?php echo esc_url( $action ); ?>" style="display:inline">
+								<?php $field( 'link_delete' ); ?>
+								<input type="hidden" name="application" value="<?php echo esc_attr( $id ); ?>">
+								<?php submit_button( 'Delete', 'delete small', 'submit', false ); ?>
+							</form>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+				</tbody>
+			</table>
+		<?php endif; ?>
+
+		<h2>Email Subscribers</h2>
+		<?php $subscribers = array_filter( array_map( 'trim', explode( ',', (string) get_option( 'email_list' ) ) ) ); ?>
+		<p><?php echo $subscribers ? esc_html( implode( ', ', $subscribers ) ) : 'No subscribers yet.'; ?></p>
+		<form method="post" action="<?php echo esc_url( $action ); ?>">
+			<?php $field( 'subscriber_add' ); ?>
+			<label>Add subscriber <input type="email" name="email" required></label>
+			<?php submit_button( 'Add', 'secondary', 'submit', false ); ?>
+		</form>
+		<form method="post" action="<?php echo esc_url( $action ); ?>" style="margin-top:8px">
+			<?php $field( 'subscriber_remove' ); ?>
+			<label>Remove subscriber <input type="email" name="email" required></label>
+			<?php submit_button( 'Remove', 'secondary', 'submit', false ); ?>
+		</form>
+
+		<h2>Image Resource Packs</h2>
+		<p>Download optional image packs published by the original theme author. Only image files are extracted.</p>
+		<form method="post" action="<?php echo esc_url( $action ); ?>">
+			<?php $field( 'packs' ); ?>
+			<?php foreach ( kratos_tools_resource_packs() as $key => $pack ) : ?>
+				<label style="display:block"><input type="checkbox" name="packs[]" value="<?php echo esc_attr( $key ); ?>"> <?php echo esc_html( $pack[0] ); ?></label>
+			<?php endforeach; ?>
+			<label style="display:block;margin-top:8px"><input type="checkbox" name="replace" value="1"> Delete existing background/avatar images first</label>
+			<?php submit_button( 'Download selected packs', 'secondary' ); ?>
+		</form>
+
+		<h2>Live2D Model Settings</h2>
+		<?php if ( kratos_tools_can_edit_js() ) : ?>
+			<p>Edits <code>inc/live2d/waifu-tips.js</code> directly. Only change the settings section. Theme updates overwrite this file, so keep a copy of your changes.</p>
+			<form method="post" action="<?php echo esc_url( $action ); ?>">
+				<?php $field( 'live2d' ); ?>
+				<textarea rows="12" class="large-text code" name="live2d-setting"><?php echo esc_textarea( (string) file_get_contents( __DIR__ . '/waifu-tips.js' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions ?></textarea>
+				<?php submit_button( 'Save Live2D settings' ); ?>
+			</form>
+		<?php else : ?>
+			<p>File editing is disabled on this site (<code>DISALLOW_FILE_EDIT</code>), so the Live2D script can't be edited here.</p>
+		<?php endif; ?>
+		<p>The Live2D character needs a model API. The old one-click installer, which unpacked a remote archive into the web root, has been removed for safety. Install a Live2D API yourself if you need one.</p>
+	</div>
+	<?php
 }
 
-//Register database
+/**
+ * Register the setting used by the subscriber list.
+ */
 function email_init() {
-    register_setting('kratos_options', 'email_list');
+	register_setting( 'kratos_options', 'email_list', array( 'sanitize_callback' => 'sanitize_text_field' ) );
 }
+add_action( 'admin_init', 'email_init' );
 
-add_action('admin_init', 'email_init');
-
-
-//Add Interface to WordPress Settings
+/**
+ * Add the page under Settings.
+ */
 function live2d_plugin_menu() {
-    add_options_page('Theme Settings', 'Theme', 'manage_options', 'live2d-plugin','live2d_option_page' );
+	add_options_page( 'Theme Tools', 'Theme Tools', 'manage_options', 'live2d-plugin', 'live2d_option_page' );
 }
-
-//Add to WordPress Process
 add_action( 'admin_menu', 'live2d_plugin_menu' );

@@ -15,6 +15,8 @@ $arc_tags = wp_tag_cloud(array(
 $arr=["dark","success","warning","primary","danger","info"];
 $the_query = new WP_Query('posts_per_page=-1&ignore_sticky_posts=1');
 $year=0;
+$output='';
+$r=0;
 while($the_query->have_posts()):
     $the_query->the_post();
     $year_tmp = get_the_time('Y-m');
@@ -27,7 +29,7 @@ while($the_query->have_posts()):
 endwhile;
 $output.='<li class="tl-header"><div class="btn btn-sm btn-default btn-rounded">Start</div></li>';
 get_header(); ?>
-<?php if($_COOKIE['goto_bibo']==1){
+<?php if(kratos_is_bibo()){
     include dirname(__FILE__)."/bilibililive/BilibiliLive.php";
     $bilibilUid=kratos_option('bilibili_uid');
     $bilibililive=new BilibiliLive($bilibilUid);?>
@@ -66,14 +68,14 @@ get_header(); ?>
     <div id="kratos-blog-post">
     <div id="container" class="container">
         <div class="row">
-            <?php if(kratos_option('page_side_bar')=='left_side' && $_COOKIE['goto_bibo']!=1){ ?>
+            <?php if(kratos_option('page_side_bar')=='left_side' && !kratos_is_bibo()){ ?>
                 <aside id="kratos-widget-area" class="col-md-4 hidden-xs hidden-sm scrollspy">
                     <div id="sidebar" class="affix-top">
                         <?php dynamic_sidebar('sidebar_tool'); ?>
                     </div>
                 </aside>
             <?php } ?>
-            <?php if($_COOKIE['goto_bibo']!=1){?>
+            <?php if(!kratos_is_bibo()){?>
                 <section id="main" class='<?php echo (kratos_option('page_side_bar')=='center')?'col-md-12':'col-md-8'; ?>'>
             <?php }else{?>
                 <section  class='width'>
@@ -113,7 +115,7 @@ get_header(); ?>
                 </article>
             <?php } ?>
             </section>
-        <?php if($_COOKIE['goto_bibo']!=1){?>
+        <?php if(!kratos_is_bibo()){?>
             <?php if(kratos_option('page_side_bar')=='right_side'){ ?>
             <aside id="kratos-widget-area" class="col-md-4 hidden-xs hidden-sm scrollspy">
                 <div id="sidebar" class="affix-top">

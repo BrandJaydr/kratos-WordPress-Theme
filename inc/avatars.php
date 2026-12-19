@@ -1,7 +1,11 @@
 <?php
 //Replace Gravatar server
 function kratos_get_avatar($avatar){
-    $avatar = str_replace(array('www.gravatar.com/avatar','0.gravatar.com/avatar','1.gravatar.com/avatar','2.gravatar.com/avatar','3.gravatar.com/avatar','secure.gravatar.com/avatar'),kratos_option('gravatar_url'),$avatar);
+    // An empty mirror setting used to strip the host from every Gravatar URL.
+    $mirror = trim((string)kratos_option('gravatar_url'));
+    if(''===$mirror||false!==strpos($mirror,'gravatar.com')) return $avatar;
+    $mirror = preg_replace('#^https?://#i','',untrailingslashit($mirror));
+    $avatar = str_replace(array('www.gravatar.com/avatar','0.gravatar.com/avatar','1.gravatar.com/avatar','2.gravatar.com/avatar','3.gravatar.com/avatar','secure.gravatar.com/avatar'),esc_attr($mirror),$avatar);
     return $avatar;
 }
 add_filter('get_avatar','kratos_get_avatar');
@@ -20,10 +24,12 @@ class kratos_local_avatars{
     public function user_edit_form_tag(){
         echo ' enctype="multipart/form-data"';
     }
-    public function get_avatar($avatar='',$id_or_email,$size=96,$default='',$alt=false){
+    public function get_avatar($avatar,$id_or_email,$size=96,$default='',$alt=false){
         if(is_numeric($id_or_email)) $user_id = (int)$id_or_email;
         elseif(is_string($id_or_email)&&($user=get_user_by('email',$id_or_email))) $user_id = $user->ID;
         elseif(is_object($id_or_email)&&!empty($id_or_email->user_id)) $user_id = (int)$id_or_email->user_id;
+        elseif($id_or_email instanceof WP_User) $user_id = $id_or_email->ID;
+        elseif($id_or_email instanceof WP_Post) $user_id = (int)$id_or_email->post_author;
         if(empty($user_id)) return $avatar;
         $local_avatars = get_user_meta($user_id,'kratos_local_avatar',true);
         if(empty($local_avatars)||empty($local_avatars['full'])) return $avatar;
@@ -44,10 +50,11 @@ class kratos_local_avatars{
             update_user_meta($user_id,'kratos_local_avatar',$local_avatars);
         }elseif(substr($local_avatars[$size],0,4)!='http') $local_avatars[$size] = home_url($local_avatars[$size]);
         $author_class = is_author($user_id)?' current-author':'';
-        if($id_or_email->user_id==1)
-            $avatar = "<img alt='".esc_attr($alt)."' src='".$local_avatars[$size]."' class='avatar avatar-{$size}{$author_class} photo' height='{$size}' width='{$size}'/>";
+        $src = esc_url($local_avatars[$size]);
+        if(1===$user_id)
+            $avatar = "<img alt='".esc_attr($alt)."' src='".$src."' class='avatar avatar-{$size}{$author_class} photo' height='{$size}' width='{$size}'/>";
         else
-            $avatar = "<img alt='".esc_attr($alt)."' src='".$local_avatars[$size]."' class='avatar avatar-{$size}{$author_class} photo' height='{$size}' width='{$size}'/><div class='level' style='position: absolute;'><a href='//www.bilibili.com/blackboard/help.html#Member level related' target='_blank' lvl='6' class='n-level m-level'></a></div>";
+            $avatar = "<img alt='".esc_attr($alt)."' src='".$src."' class='avatar avatar-{$size}{$author_class} photo' height='{$size}' width='{$size}'/><div class='level' style='position: absolute;'><a href='//www.bilibili.com/blackboard/help.html#Member level related' target='_blank' lvl='6' class='n-level m-level'></a></div>";
         return apply_filters('kratos_local_avatar',$avatar);
     }
     public function edit_user_profile($profileuser){ ?>
@@ -87,19 +94,19 @@ class kratos_local_avatars{
                 'jpg|jpeg|jpe' => 'image/jpeg',
                 'gif' => 'image/gif',
                 'png' => 'image/png',
-                'bmp' => 'image/bmp',
-                'tif|tiff' => 'image/tiff'
+                'webp' => 'image/webp',
             );
             if(!function_exists('wp_handle_upload')) require_once(ABSPATH.'wp-admin/includes/file.php');
+            if(!current_user_can('upload_files')&&!kratos_option('lo_ava')) return;
             $this->avatar_delete($user_id);
-            if(strstr($_FILES['kratos-local-avatar']['name'],'.php')) wp_die('.php cannot appear in the filename!');
+            if(preg_match('/\.(php\d?|phtml|phar)(\.|$)/i',$_FILES['kratos-local-avatar']['name'])) wp_die('.php cannot appear in the filename!');
             $this->user_id_being_edited = $user_id;
             $avatar = wp_handle_upload($_FILES['kratos-local-avatar'],array('mimes'=>$mimes,'test_form'=>false,'unique_filename_callback'=>array($this,'unique_filename_callback')));
             if(empty($avatar['file'])){
                 switch($avatar['error']){
                     case 'Sorry, this file type is not permitted for security reasons.':
-                        wp_die('Please upload files in jpg, gif, png, bmp, or tif format!');break;
-                    default: wp_die('<strong>Upload AvatarThe following error occurred during the process: </strong> '.esc_attr($avatar['error']));
+                        wp_die('Please upload files in jpg, gif, png or webp format!');break;
+                    default: wp_die('<strong>The following error occurred while uploading the avatar: </strong> '.esc_html($avatar['error']));
                 }
                 return;
             }

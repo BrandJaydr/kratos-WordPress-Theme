@@ -1,20 +1,30 @@
 <?php
+/**
+ * Kratos theme bootstrap.
+ *
+ * @package Kratos
+ */
 
+define( 'KRATOS_VERSION', '3.0.0-dev' );
 
-define('KRATOS_VERSION','2.3');
+$kratos_includes = array(
+	'inc/helpers.php',
+	'inc/core.php',
+	'inc/shortcode.php',
+	'inc/imgcfg.php',
+	'inc/post.php',
+	'inc/ua.php',
+	'inc/widgets.php',
+	'inc/smtp.php',
+	'inc/logincfg.php',
+	'inc/avatars.php',
+	'inc/avatar-picker.php',
+	'inc/myfunction.php',
+	'inc/friend-links.php',
+	'inc/live2d/live2d.php',
+);
 
-require_once(get_template_directory().'/inc/core.php');
-require_once(get_template_directory().'/inc/shortcode.php');
-require_once(get_template_directory().'/inc/imgcfg.php');
-require_once(get_template_directory().'/inc/post.php');
-require_once(get_template_directory().'/inc/ua.php');
-require_once(get_template_directory().'/inc/widgets.php');
-require_once(get_template_directory().'/inc/smtp.php');
-require_once(get_template_directory().'/inc/logincfg.php');
-require_once(get_template_directory().'/inc/avatars.php');
-require_once(get_template_directory().'/inc/avatar-picker.php');
-require_once(get_template_directory().'/inc/myfunction.php');
-require_once(get_template_directory().'/inc/live2d/live2d.php');//Import Live2D interface
-
-
-
+foreach ( $kratos_includes as $kratos_file ) {
+	require_once get_template_directory() . '/' . $kratos_file;
+}
+unset( $kratos_includes, $kratos_file );

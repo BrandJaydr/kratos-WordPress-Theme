@@ -32,10 +32,10 @@
                 <!--Bottom Info-->
                 <div class="status-webo">
                     <ul class="items state">
-                        <li class="item-diary fa fa-comment-o" style="border-bottom-left-radius:15px;<?php if($_COOKIE['goto_bibo']==1)echo'width:49.9%'?>">
+                        <li class="item-diary fa fa-comment-o" style="border-bottom-left-radius:15px;<?php if(kratos_is_bibo())echo'width:49.9%'?>">
                             <?php comments_number('0','1','%');echo ' comments'; ?>
                         </li>
-                        <li class="item-diary fa fa-eye" style="border-right:0;border-bottom-right-radius:15px;<?php if($_COOKIE['goto_bibo']==1)echo'width:49.9%'?>">
+                        <li class="item-diary fa fa-eye" style="border-right:0;border-bottom-right-radius:15px;<?php if(kratos_is_bibo())echo'width:49.9%'?>">
                             <?php echo kratos_get_post_views();echo ' views'; ?>
                         </li>
                     </ul>

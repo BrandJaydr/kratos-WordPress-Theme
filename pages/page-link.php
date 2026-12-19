@@ -4,36 +4,8 @@ template name: Friend Links Template
 */
 
 get_header(); ?>
-<script src="https://cdn.staticfile.org/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
 <?php
-//Receive post data here and judge
-if(!empty($_REQUEST)) {
-    $webname=array_key_exists("webname",$_REQUEST)?$_REQUEST['webname']:"";
-    $web=array_key_exists("web",$_REQUEST)?$_REQUEST['web']:"";
-    $introduce=array_key_exists("introduce",$_REQUEST)?$_REQUEST['introduce']:"None";
-    $avater=array_key_exists("avater",$_REQUEST)?$_REQUEST['avater']:"None";
-    $mail=array_key_exists("mail",$_REQUEST)?$_REQUEST['mail']:"";
-    if(!$webname) echo "<script type='text/javascript'>alert('Name cannot be empty!')</script>";
-    else if(!$web) echo "<script type='text/javascript'>alert('URL cannot be empty!')</script>";
-    else if(!$mail) echo "<script type='text/javascript'>alert('Email address cannot be empty!')</script>";
-    else{
-//        Got the required data
-        //Get all applications
-        $application=esc_attr(get_option('application_list'));
-        //Data to be added
-        $add=$webname."!!]".$web."!!]".$introduce."!!]".$avater."!!]".$mail;
-        update_option('application_list',$application.$add."]!!");
-        echo "<script type='text/javascript'>alert('Application submitted successfully, please wait for the webmaster to review! You will receive an email notification after approval!');window.history.back(-1); </script>";
-        //Send email
-        $to=get_bloginfo('admin_email');
-        $subject = 'New Friend Link Application!';
-        $message='Name: '.$webname.'<br/>Website URL: '.$web.'<br/>Intro: '.$introduce.'<br/>Avatar Link: '.$avater.'<br/>Email: '.$mail;
-        $headers = 'Content-type: text/html';
-        wp_mail($to,$subject,$message,$headers);
-    }
-}
-
-if($_COOKIE['goto_bibo']==1){
+if(kratos_is_bibo()){
     include dirname(__FILE__)."/bilibililive/BilibiliLive.php";
     $bilibilUid=kratos_option('bilibili_uid');
     $bilibililive=new BilibiliLive($bilibilUid);?>
@@ -71,14 +43,14 @@ if($_COOKIE['goto_bibo']==1){
 <?php }?>
     <div id="container" class="container">
         <div class="row">
-            <?php if(kratos_option('page_side_bar')=='left_side' && $_COOKIE['goto_bibo']!=1){ ?>
+            <?php if(kratos_option('page_side_bar')=='left_side' && !kratos_is_bibo()){ ?>
                 <aside id="kratos-widget-area" class="col-md-4 hidden-xs hidden-sm scrollspy">
                     <div id="sidebar" class="affix-top">
                         <?php dynamic_sidebar('sidebar_tool'); ?>
                     </div>
                 </aside>
             <?php } ?>
-            <?php if($_COOKIE['goto_bibo']!=1){?>
+            <?php if(!kratos_is_bibo()){?>
             <section id="main" class='<?php echo (kratos_option('page_side_bar')=='center')?'col-md-12':'col-md-8'; ?>'>
                 <?php }else{?>
                 <section  class='width'>
@@ -95,50 +67,44 @@ if($_COOKIE['goto_bibo']==1){
                                 if(!empty($bookmarks)){
                                     foreach($bookmarks as $bookmark){
                                         $friendimg = $bookmark->link_image;
-                                        if(empty($friendimg)) $friendimg = get_stylesheet_directory_uri().'/static/images/avatar.png';
-                                        echo '<li><a href="'.$bookmark->link_url.'" target="_blank"><img src="'.$friendimg.'"><h4>'.$bookmark->link_name.'</h4><p>'.$bookmark->link_description.'</p></a></li>';
+                                        if(empty($friendimg)) $friendimg = get_template_directory_uri().'/static/images/avatar.png';
+                                        echo '<li><a href="'.esc_url($bookmark->link_url).'" target="_blank" rel="noopener"><img src="'.esc_url($friendimg).'" alt="" loading="lazy"><h4>'.esc_html($bookmark->link_name).'</h4><p>'.esc_html($bookmark->link_description).'</p></a></li>';
                                     }
                                 } ?>
                                 </ul>
                                 <hr/>
-                                <!-- Button triggers modal -->
-                                <button class="btn btn-success" data-toggle="modal" data-target="#myModal" style="border-radius: 4px;margin-bottom: 15px">Apply</button>
-                                <!-- Modal -->
-                                <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content" style="margin-top: 30%;margin-right: 45%;">
-                                            <div class="modal-header">
-                                                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                                                <h4>Friend Link Application</h4>
-                                            </div>
-                                            <div class="modal-body">
-                                                <form action=" " method="post" class="bs-example bs-example-form" role="form" style="text-align: center;">
-                                                    <?php wp_nonce_field( 'friend_nonce_action', 'friend_nonce_field' ); ?>
-                                                    <div class="input-group" >
-                                                        <span class="input-group-addon"><i class="fa fa-user" aria-hidden="true"></i></span>
-                                                        <input type="text" name="webname" class="form-control" placeholder="Name">
-                                                    </div>
-                                                    <div class="input-group">
-                                                        <span class="input-group-addon"><i class="fa fa-link" aria-hidden="true"></i></span>
-                                                        <input type="text" name="web" class="form-control" placeholder="Website URL">
-                                                    </div>
-                                                    <div class="input-group">
-                                                        <span class="input-group-addon"><i class="fa fa-id-card-o" aria-hidden="true"></i></span>
-                                                        <input type="text" name="introduce" class="form-control" placeholder="Personal Intro">
-                                                    </div>
-                                                    <div class="input-group">
-                                                        <span class="input-group-addon"><i class="fa fa-file-image-o" aria-hidden="true"></i></span>
-                                                        <input type="text" name="avater" class="form-control" placeholder="Avatar Link"></div>
-                                                    <div class="input-group">
-                                                        <span class="input-group-addon"><i class="fa fa-envelope-o" aria-hidden="true"></i> </span>
-                                                        <input type="text" name="mail" class="form-control" placeholder="Your Email (will be notified after addition)">
-                                                    </div>
-                                                    <button type="submit" name="friend"  class="btn btn-info" style="border-radius: 10px;margin-top: 10px;">Submit Application</button>
-                                                </form>
-                                            </div>
-                                        </div><!-- /.modal-content -->
-                                    </div><!-- /.modal -->
-                                </div>
+                                <!-- Application form (no JavaScript required) -->
+                                <details class="link-apply" id="link-apply"<?php if(kratos_request_text('link_apply','get')) echo ' open'; ?>>
+                                    <summary class="btn btn-success" style="border-radius: 4px;margin-bottom: 15px">Apply</summary>
+                                    <?php echo kratos_link_application_notice(); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the function ?>
+                                    <h4>Friend Link Application</h4>
+                                    <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" class="bs-example bs-example-form" style="text-align: center;">
+                                        <input type="hidden" name="action" value="kratos_link_apply">
+                                        <?php wp_nonce_field('kratos_link_apply','kratos_link_nonce'); ?>
+                                        <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty <input type="text" name="kratos_website_hp" tabindex="-1" autocomplete="off"></label></p>
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i class="fa fa-user" aria-hidden="true"></i></span>
+                                            <input type="text" name="webname" class="form-control" placeholder="Name" aria-label="Name" maxlength="60" required>
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i class="fa fa-link" aria-hidden="true"></i></span>
+                                            <input type="url" name="web" class="form-control" placeholder="Website URL" aria-label="Website URL" required>
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i class="fa fa-id-card-o" aria-hidden="true"></i></span>
+                                            <input type="text" name="introduce" class="form-control" placeholder="Personal Intro" aria-label="Personal Intro" maxlength="200">
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i class="fa fa-file-image-o" aria-hidden="true"></i></span>
+                                            <input type="url" name="avater" class="form-control" placeholder="Avatar Link" aria-label="Avatar Link">
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i class="fa fa-envelope-o" aria-hidden="true"></i></span>
+                                            <input type="email" name="mail" class="form-control" placeholder="Your Email (will be notified after addition)" aria-label="Email" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-info" style="border-radius: 10px;margin-top: 10px;">Submit Application</button>
+                                    </form>
+                                </details>
                             </div>
                             <?php the_content(); ?>
                         </div>
@@ -147,7 +113,7 @@ if($_COOKIE['goto_bibo']==1){
                 </article>
             <?php } ?>
             </section>
-            <?php if($_COOKIE['goto_bibo']!=1){?>
+            <?php if(!kratos_is_bibo()){?>
                 <?php if(kratos_option('page_side_bar')=='right_side'){ ?>
                 <aside id="kratos-widget-area" class="col-md-4 hidden-xs hidden-sm scrollspy">
                     <div id="sidebar" class="affix-top">

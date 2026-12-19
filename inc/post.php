@@ -1,9 +1,9 @@
 <?php
 //The article reading quantity statistics
 function kratos_set_post_views(){
-    if(is_singular()){
+    if(is_singular()&&!is_preview()){
       global $post;
-      $post_ID = $post->ID;
+      $post_ID = $post?$post->ID:0;
       if($post_ID){
           $post_views = (int)get_post_meta($post_ID,'views',true);
           if(!update_post_meta($post_ID,'views',($post_views+1))) add_post_meta($post_ID,'views',1,true);
@@ -16,28 +16,26 @@ function num2tring($num){
     return $num;
 }
 function kratos_get_post_views($before='',$after='',$echo=1){
-  global $post;
-  $post_ID = $post->ID;
+  $post_ID = get_the_ID();
   $views = (int)get_post_meta($post_ID,'views',true);
   return num2tring($views);
 }
 //Appreciate the article
 function kratos_love(){
     check_ajax_referer('kratos-love-nonce','love');
-    global $wpdb,$post;
-    $id = (int)$_POST["um_id"];
-    $action = $_POST["um_action"];
-    if($action=='love'){
+    $id = absint(kratos_request_text('um_id','post'));
+    $action = kratos_request_text('um_action','post');
+    if($action=='love'&&$id&&'publish'===get_post_status($id)&&!kratos_has_loved($id)){
         $raters = get_post_meta($id,'love',true);
-        $expire = time()+99999999;
-        $domain = ($_SERVER['HTTP_HOST']!='localhost')?$_SERVER['HTTP_HOST']:false;
-        setcookie('love_'.$id,$id,$expire,'/',$domain,false);
+        setcookie('love_'.$id,(string)$id,time()+10*YEAR_IN_SECONDS,COOKIEPATH?COOKIEPATH:'/',COOKIE_DOMAIN,is_ssl(),true);
         if(!$raters||!is_numeric($raters)){
             update_post_meta($id,'love',1);
         }else{
             update_post_meta($id,'love',($raters+1));
         }
-        echo get_post_meta($id,'love',true);
+        echo (int)get_post_meta($id,'love',true);
+    }elseif($id){
+        echo kratos_get_love_count($id);
     }
     die;
 }
@@ -52,10 +50,10 @@ add_filter('the_password_form','custom_password_form');
 function custom_password_form(){
     $url = wp_login_url();
     global $post;$label='pwbox-'.(empty($post->ID)?rand():$post->ID);$o='
-    <form class="protected-post-form" action="'.$url.'?action=postpass" method="post">
+    <form class="protected-post-form" action="'.esc_url(add_query_arg('action','postpass',$url)).'" method="post">
         <div class="panel panel-pwd">
             <div class="panel-body text-center">
-                <img class="post-pwd" src="'.get_template_directory_uri().'/static/images/fingerprint.png"><br />
+                <img class="post-pwd" src="'.esc_url(get_template_directory_uri().'/static/images/fingerprint.png').'" alt=""><br />
                 <h4>This is a protected post, please enter the reading password!</h4>
                 <div class="input-group" id="respond">
                     <div class="input-group-addon"><i class="fa fa-key"></i></div>

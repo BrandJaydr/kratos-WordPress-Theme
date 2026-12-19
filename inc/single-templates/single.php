@@ -1,4 +1,4 @@
-<?php if($_COOKIE['goto_bibo']==1){?>
+<?php if(kratos_is_bibo()){?>
     <?php if(have_posts()){the_post();update_post_caches($posts); ?>
         <!--Automatically selected based on Bilibili Dynamics content-->
 <article class="post">
@@ -8,7 +8,7 @@
                     <span>
                     <i class="fa fa-calendar"></i> <?php echo get_the_date(); ?>
                         <i class="fa fa-eye"></i> <?php echo kratos_get_post_views();echo ' views'; ?>
-                        <i class="fa fa-bar-chart" aria-hidden="true"></i><?php echo count_words($text);?>
+                        <i class="fa fa-bar-chart" aria-hidden="true"></i><?php echo count_words();?>
                         <span class="hd">
                     <i class="fa fa-commenting-o"></i> <?php comments_number('0','1','%');echo ' comments'; ?>
                             <i class="fa fa-thumbs-o-up"></i> <?php if(get_post_meta($post->ID,'love',true)){echo get_post_meta($post->ID,'love',true);}else{echo '0'; }echo ' likes'; ?>
@@ -84,7 +84,7 @@
                     <span>
                     <i class="fa fa-calendar"></i> <?php echo get_the_date(); ?>
                     <i class="fa fa-eye"></i> <?php echo kratos_get_post_views();echo ' views'; ?>
-                    <i class="fa fa-bar-chart" aria-hidden="true"></i><?php echo count_words($text);?>
+                    <i class="fa fa-bar-chart" aria-hidden="true"></i><?php echo count_words();?>
                     <span class="hd">
                     <i class="fa fa-commenting-o"></i> <?php comments_number('0','1','%');echo ' comments'; ?>
                     <i class="fa fa-thumbs-o-up"></i> <?php if(get_post_meta($post->ID,'love',true)){echo get_post_meta($post->ID,'love',true);}else{echo '0'; }echo ' likes'; ?>

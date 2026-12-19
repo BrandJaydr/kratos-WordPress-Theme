@@ -155,6 +155,7 @@ function kratos_avatar_picker_field($option_name, $value, $val) {
 add_action('wp_ajax_kratos_fetch_avatars', 'kratos_fetch_avatars_callback');
 function kratos_fetch_avatars_callback() {
     check_ajax_referer('kratos_avatar_picker_nonce', 'nonce');
+    if (!current_user_can('manage_options')) wp_send_json_error('Not allowed.', 403);
 
     $search = isset($_POST['search']) ? sanitize_text_field($_POST['search']) : '';
     $page = isset($_POST['page']) ? intval($_POST['page']) : 1;
@@ -220,8 +221,13 @@ add_action('wp_ajax_kratos_set_avatar_from_url', 'kratos_set_avatar_from_url_cal
 function kratos_set_avatar_from_url_callback() {
     check_ajax_referer('kratos_avatar_picker_nonce', 'nonce');
 
-    $img_url = isset($_POST['img_url']) ? esc_url_raw($_POST['img_url']) : '';
-    if (!$img_url) wp_send_json_error('Invalid image URL.');
+    if (!current_user_can('manage_options') || !current_user_can('upload_files')) wp_send_json_error('Not allowed.', 403);
+
+    $img_url = esc_url_raw(kratos_request_text('img_url', 'post'), array('https'));
+    // Only images from the Alpha Coders CDN that the picker itself lists may be imported;
+    // any other URL would let the server fetch arbitrary addresses (SSRF).
+    $host = $img_url ? wp_parse_url($img_url, PHP_URL_HOST) : '';
+    if (!$img_url || 'avatarfiles.alphacoders.com' !== $host) wp_send_json_error('Invalid image URL.');
 
     require_once(ABSPATH . 'wp-admin/includes/media.php');
     require_once(ABSPATH . 'wp-admin/includes/file.php');
@@ -236,7 +242,7 @@ function kratos_set_avatar_from_url_callback() {
     }
 
     $file_array = array(
-        'name'     => basename($img_url),
+        'name'     => sanitize_file_name(basename(wp_parse_url($img_url, PHP_URL_PATH))),
         'tmp_name' => $tmp
     );
 

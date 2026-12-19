@@ -1,29 +1,17 @@
 <?php
 //The article heat
 function most_comm_posts($days=30,$nums=5){
-    global $wpdb;
-    $today = date("Y-m-d H:i:s");
-    $daysago = date("Y-m-d H:i:s",strtotime($today)-($days*24*60*60));
-    $result = $wpdb->get_results("SELECT comment_count,ID,post_title,post_date FROM $wpdb->posts WHERE post_date BETWEEN '$daysago' AND '$today' and post_type='post' and post_status='publish' ORDER BY comment_count DESC LIMIT 0 ,$nums");
-    $output = '';
-    if(empty($result)){
-        $output = '<li>No data for now</li>';
-    }else{
-        foreach($result as $topten){
-            $postid = $topten->ID;
-            $title = $topten->post_title;
-            $commentcount = $topten->comment_count;
-            if($commentcount>=0){
-                $output .= '<a class="list-group-item visible-lg" title="'.$title.'" href="'.get_permalink($postid).'" rel="bookmark"><i class="fa  fa-book"></i> ';
-                $output .= strip_tags($title);
-                $output .= '</a>';
-                $output .= '<a class="list-group-item visible-md" title="'.$title.'" href="'.get_permalink($postid).'" rel="bookmark"><i class="fa  fa-book"></i> ';
-                $output .= strip_tags($title);
-                $output .= '</a>';
-            }
+    $posts = kratos_popular_posts($days,$nums);
+    if(empty($posts)){
+        echo '<li>No data for now</li>';
+        return;
+    }
+    foreach($posts as $hot){
+        $title = get_the_title($hot);
+        foreach(array('visible-lg','visible-md') as $class){
+            echo '<a class="list-group-item '.$class.'" title="'.esc_attr($title).'" href="'.esc_url(get_permalink($hot)).'" rel="bookmark"><i class="fa  fa-book"></i> '.esc_html($title).'</a>';
         }
     }
-    echo $output;
 }
 //time ago
 function timeago($ptime){
@@ -80,21 +68,6 @@ function kratos_widgets_init(){
     ));   
 }
 add_action('widgets_init','kratos_widgets_init');
-function remove_default_widget(){
-       unregister_widget('WP_Widget_Recent_Posts');
-       unregister_widget('WP_Widget_Tag_Cloud');
-       unregister_widget('WP_Widget_RSS');
-       unregister_widget('WP_Widget_Calendar');
-       unregister_widget('WP_Widget_Pages');
-       unregister_widget('WP_Widget_Search');
-       unregister_widget('WP_Nav_Menu_Widget');
-       unregister_widget('WP_Widget_Meta');
-       unregister_widget('WP_Widget_Media_Image');
-       unregister_widget('WP_Widget_Media_Video');
-       unregister_widget('WP_Widget_Recent_Comments');
-       unregister_widget('WP_Widget_Text');
-}
-add_action('widgets_init','remove_default_widget');
 class kratos_widget_ad extends WP_Widget {
     function __construct() {
         $widget_ops = array(
@@ -106,9 +79,9 @@ class kratos_widget_ad extends WP_Widget {
     }
     function widget($args,$instance){
         extract($args);
-        $aurl = $instance['aurl']?esc_url($instance['aurl']):'';
-        $title = $instance['title']?esc_html($instance['title']):'';
-        $imgurl = $instance['imgurl']?esc_url($instance['imgurl']):'';
+        $aurl = !empty($instance['aurl'])?esc_url($instance['aurl']):'';
+        $title = !empty($instance['title'])?esc_html($instance['title']):'';
+        $imgurl = !empty($instance['imgurl'])?esc_url($instance['imgurl']):'';
         echo $before_widget;
         if(!empty($title)){ ?>
             <h4 class="widget-title"><?php echo $title; ?></h4><?php
@@ -159,13 +132,13 @@ class kratos_widget_about extends WP_Widget {
     }
     function widget($args,$instance){
         extract($args);
-        $profile = $instance['profile']?esc_html($instance['profile']):'';
-        $imgurl = $instance['imgurl']?esc_url($instance['imgurl']):'';
-        $bkimgurl = $instance['bkimgurl']?esc_url($instance['bkimgurl']):'';
+        $profile = !empty($instance['profile'])?esc_html($instance['profile']):'';
+        $imgurl = !empty($instance['imgurl'])?esc_url($instance['imgurl']):'';
+        $bkimgurl = !empty($instance['bkimgurl'])?esc_url($instance['bkimgurl']):'';
         echo $before_widget;
-        if(!is_home()) $redirect = get_permalink(); else $redirect = get_bloginfo('home');?>
+        $redirect = is_home()?home_url('/'):get_permalink();?>
         <div class="photo-background">
-            <div class="photo-background" style="background:url(<?php if(!empty($bkimgurl)) echo $bkimgurl; else echo bloginfo('template_url')."/static/images/about.jpg"; ?>) no-repeat center center;-webkit-background-size:cover;background-size:cover"></div>
+            <div class="photo-background" style="background:url(<?php if(!empty($bkimgurl)) echo $bkimgurl; else echo esc_url(get_template_directory_uri()."/static/images/about.jpg"); ?>) no-repeat center center;-webkit-background-size:cover;background-size:cover"></div>
         </div>
         <?php if(current_user_can('manage_options')){ ?>
         <div class="photo-wrapper clearfix">
@@ -183,7 +156,7 @@ class kratos_widget_about extends WP_Widget {
                 <p>
                     <a href="<?php echo admin_url('/options-general.php'); ?>"><i class="fa fa-cogs"></i>Site Settings</a>
                     <a class="widget-admin-center" href="<?php echo admin_url('/themes.php?page=kratos'); ?>"><i class="fa fa-cog"></i>Theme Settings</a>
-                    <a href="<?php echo wp_logout_url($redirect); ?>"><i class="fa fa-sign-out"></i>Logout</a>
+                    <a href="<?php echo esc_url(wp_logout_url($redirect)); ?>"><i class="fa fa-sign-out"></i>Logout</a>
                 </p>
             </div>
         </div>
@@ -198,14 +171,14 @@ class kratos_widget_about extends WP_Widget {
                 <p>
                     <a href="<?php echo admin_url('/profile.php'); ?>"><i class="fa fa-pencil"></i>Profile</a>
                     <a href="<?php echo admin_url('/'); ?>"><i class="fa fa-dashboard"></i>Dashboard </a>
-                    <a href="<?php echo wp_logout_url($redirect); ?>"><i class="fa fa-sign-out"></i> Logout</a>
+                    <a href="<?php echo esc_url(wp_logout_url($redirect)); ?>"><i class="fa fa-sign-out"></i> Logout</a>
                 </p>
             </div>
         </div>
         <?php }else{ ?>
         <div class="photo-wrapper clearfix">
             <div class="photo-wrapper-tip text-center">
-                <a href="<?php echo wp_login_url($redirect); ?>" rel="nofollow"><img title="Click avatar to login" class="about-photo" src="<?php if(!empty($imgurl)) echo $imgurl; else echo bloginfo('template_url')."/static/images/photo.jpg"; ?>" alt=""/></a>
+                <a href="<?php echo esc_url(wp_login_url($redirect)); ?>" rel="nofollow"><img title="Click avatar to login" class="about-photo" src="<?php if(!empty($imgurl)) echo $imgurl; else echo esc_url(get_template_directory_uri()."/static/images/photo.jpg"); ?>" alt=""/></a>
             </div>
         </div>
         <div class="textwidget">
@@ -253,7 +226,7 @@ class kratos_widget_tags extends WP_Widget {
     function widget($args, $instance){
         extract($args);
         $result = '';
-        $title = $instance['title']?esc_attr($instance['title']):'';
+        $title = !empty($instance['title'])?esc_attr($instance['title']):'';
         $title = apply_filters('widget_title',$title);
         $number = (!empty($instance['number']))?intval($instance['number']):50;
         $orderby = (!empty($instance['orderby']))?esc_attr($instance['orderby']):'count';
@@ -346,10 +319,10 @@ class kratos_widget_posts extends WP_Widget {
             <div class="tab-content">
                 <div class="tab-pane fade in active" id="newest">
                     <ul class="list-group">
-                        <?php $myposts = get_posts('numberposts='.$number.' & offset=0');foreach($myposts as $post): ?>
-                            <a class="list-group-item visible-lg" title="<?php echo $post->post_title; ?>" href="<?php echo get_permalink($post->ID); ?>" rel="bookmark"><i class="fa  fa-book"></i> <?php echo strip_tags($post->post_title) ?>
+                        <?php $myposts = get_posts(array('numberposts'=>$number,'no_found_rows'=>true));foreach($myposts as $post): ?>
+                            <a class="list-group-item visible-lg" title="<?php echo esc_attr(get_the_title($post)); ?>" href="<?php echo esc_url(get_permalink($post)); ?>" rel="bookmark"><i class="fa  fa-book"></i> <?php echo esc_html(get_the_title($post)); ?>
                             </a>
-                            <a class="list-group-item visible-md" title="<?php echo $post->post_title; ?>" href="<?php echo get_permalink($post->ID); ?>" rel="bookmark"><i class="fa  fa-book"></i> <?php echo strip_tags($post->post_title) ?>
+                            <a class="list-group-item visible-md" title="<?php echo esc_attr(get_the_title($post)); ?>" href="<?php echo esc_url(get_permalink($post)); ?>" rel="bookmark"><i class="fa  fa-book"></i> <?php echo esc_html(get_the_title($post)); ?>
                             </a>
                         <?php endforeach; ?>
                     </ul>
@@ -361,10 +334,10 @@ class kratos_widget_posts extends WP_Widget {
                 </div>
                 <div class="tab-pane fade" id="rand">
                     <ul class="list-group">
-                        <?php $myposts = get_posts('numberposts='.$number.' & offset=0 & orderby=rand');foreach($myposts as $post): ?>
-                            <a class="list-group-item visible-lg" title="<?php echo $post->post_title; ?>" href="<?php echo get_permalink($post->ID); ?>" rel="bookmark"><i class="fa  fa-book"></i> <?php echo strip_tags($post->post_title) ?>
+                        <?php $myposts = get_posts(array('numberposts'=>$number,'orderby'=>'rand','no_found_rows'=>true));foreach($myposts as $post): ?>
+                            <a class="list-group-item visible-lg" title="<?php echo esc_attr(get_the_title($post)); ?>" href="<?php echo esc_url(get_permalink($post)); ?>" rel="bookmark"><i class="fa  fa-book"></i> <?php echo esc_html(get_the_title($post)); ?>
                             </a>
-                            <a class="list-group-item visible-md" title="<?php echo $post->post_title; ?>" href="<?php echo get_permalink($post->ID); ?>" rel="bookmark"><i class="fa  fa-book"></i> <?php echo strip_tags($post->post_title) ?>
+                            <a class="list-group-item visible-md" title="<?php echo esc_attr(get_the_title($post)); ?>" href="<?php echo esc_url(get_permalink($post)); ?>" rel="bookmark"><i class="fa  fa-book"></i> <?php echo esc_html(get_the_title($post)); ?>
                             </a>
                         <?php endforeach; ?>
                     </ul>
@@ -411,14 +384,10 @@ class kratos_widget_comments extends WP_Widget {
             'post_status' => 'publish'
             )));
         $output    = $args['before_widget'];
-        if($title) $output .= $args['before_title'].$title.$args['after_title'];
+        if($title) $output .= $args['before_title'].esc_html($title).$args['after_title'];
         $output .= '<div class="recentcomments">';
         if(is_array($comments)&&$comments){
             foreach($comments as $comment){
-//                echo '<script>console.log('.$comment.')</script>';
-//                echo '<pre>';
-//                echo var_dump($comment);
-//                echo '<pre>';
                 $comment_ID=$comment->comment_ID;
                 $photo=get_comment_meta($comment_ID,'photo',true);
                 $output .= '<li class="comment-listitem">';
@@ -427,10 +396,10 @@ class kratos_widget_comments extends WP_Widget {
                     $output .= '<span class="comment-avatar">'.get_avatar($comment,50,null).'</span>';
                 else
                     $output .= '<span class="comment-avatar">'.'<img alt="" src="'.esc_url($photo).'" class="avatar avatar-50 photo" height="50" width="50">'.'</span>';
-                $output .= '<div class="comment-author" title="'.$comment->comment_author.'">'.$comment->comment_author.'</div>';
-                $output .= '<span class="comment-date">'.timeago($comment->comment_date_gmt).'</span>';
+                $output .= '<div class="comment-author" title="'.esc_attr($comment->comment_author).'">'.esc_html($comment->comment_author).'</div>';
+                $output .= '<span class="comment-date">'.esc_html(timeago($comment->comment_date_gmt.' UTC')).'</span>';
                 $output .= '</div>';
-                $output .= '<div class="comment-content-link"><a href="'.get_comment_link($comment->comment_ID).'"><div class="comment-content">'.convert_smilies(kratos_string_cut(strip_tags(get_comment_excerpt($comment->comment_ID)),30)).'</div></a></div>';
+                $output .= '<div class="comment-content-link"><a href="'.esc_url(get_comment_link($comment->comment_ID)).'"><div class="comment-content">'.convert_smilies(esc_html(kratos_string_cut(wp_strip_all_tags(get_comment_excerpt($comment->comment_ID)),30))).'</div></a></div>';
                 $output .= '</li>';
             }
         }
@@ -451,7 +420,7 @@ class kratos_widget_comments extends WP_Widget {
         $show_admin = isset($instance['show_admin'])?(bool)$instance['show_admin']:false; ?>
         <p>
             <label for="<?php echo $this->get_field_id('title'); ?>">Title:
-                <input class="widefat" id="<?php echo $this->get_field_id('title'); ?>" name="<?php echo $this->get_field_name('title'); ?>" type="text" value="<?php echo $title; ?>" />
+                <input class="widefat" id="<?php echo $this->get_field_id('title'); ?>" name="<?php echo $this->get_field_name('title'); ?>" type="text" value="<?php echo esc_attr($title); ?>" />
             </label>
         </p>
         <p>

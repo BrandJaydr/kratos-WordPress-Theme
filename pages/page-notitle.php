@@ -3,7 +3,7 @@
 Template Name: No Title Page Template
 */
 get_header(); ?>
-<?php if($_COOKIE['goto_bibo']==1){
+<?php if(kratos_is_bibo()){
     include dirname(__FILE__)."/bilibililive/BilibiliLive.php";
     $bilibilUid=kratos_option('bilibili_uid');
     $bilibililive=new BilibiliLive($bilibilUid);?>
@@ -48,7 +48,7 @@ get_header(); ?>
                     </div>
                 </aside>
             <?php } ?>
-            <?php if($_COOKIE['goto_bibo']!=1){?>
+            <?php if(!kratos_is_bibo()){?>
             <section id="main" class='<?php echo (kratos_option('page_side_bar')=='center')?'col-md-12':'col-md-8'; ?>'>
                 <?php }else{?>
                 <section  class='width'>
@@ -78,7 +78,7 @@ get_header(); ?>
                 </article>
             <?php } ?>
             </section>
-        <?php if($_COOKIE['goto_bibo']!=1){?>
+        <?php if(!kratos_is_bibo()){?>
                 <?php if(kratos_option('page_side_bar')=='right_side'){ ?>
                 <aside id="kratos-widget-area" class="col-md-4 hidden-xs hidden-sm scrollspy">
                     <div id="sidebar" class="affix-top">

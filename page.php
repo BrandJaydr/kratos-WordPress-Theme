@@ -1,5 +1,5 @@
 <?php get_header(); ?>
-<?php if($_COOKIE['goto_bibo']==1){
+<?php if(kratos_is_bibo()){
     include dirname(__FILE__)."/pages/bilibililive/BilibiliLive.php";
     $bilibilUid=kratos_option('bilibili_uid');
     $bilibililive=new BilibiliLive($bilibilUid);
@@ -50,7 +50,7 @@
                     </div>
                 </aside>
             <?php } ?>
-            <?php if($_COOKIE['goto_bibo']==1){?>
+            <?php if(kratos_is_bibo()){?>
                 <section id="main" class='col-md-12'>
             <?php }else{?>
                 <section id="main" class='<?php echo ($layout=='center')?'col-md-12':'col-md-8'; ?>'>
@@ -84,7 +84,7 @@
                 </article>
             <?php } ?>
             </section>
-            <?php if($_COOKIE['goto_bibo']!=1){?>
+            <?php if(!kratos_is_bibo()){?>
                 <?php if($layout == 'right_side'){ ?>
                 <aside id="kratos-widget-area" class="col-md-4 hidden-xs hidden-sm scrollspy">
                     <div id="sidebar" class="affix-top">
@@ -97,7 +97,7 @@
         if(current_user_can('manage_options')&&is_single()||is_page()){ ?><div class="cd-tool text-center"><div class="<?php if(kratos_option('cd_weixin')) echo 'edit-box2 '; ?>edit-box"><?php echo edit_post_link('<span class="fa fa-pencil"></span>'); ?></div></div><?php } ?>
         </div>
     </div>
-<?php if($_COOKIE['goto_bibo']==1){?>
+<?php if(kratos_is_bibo()){?>
     </div>
 <?php }?>
 <?php get_footer(); ?>

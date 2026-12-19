@@ -3,13 +3,13 @@
 template name: Bilibili Dynamics Template
  */
 include "bilibililive/BilibiliLive.php";
-setcookie('goto_bibo', 1);
+if(!headers_sent()) setcookie('goto_bibo','1',time()+YEAR_IN_SECONDS,COOKIEPATH?COOKIEPATH:'/',COOKIE_DOMAIN);
 ?>
 <?php get_header();
 $bilibilUid=kratos_option('bilibili_uid');
 $bilibililive=null;
 $bilibililive=new BilibiliLive($bilibilUid);
-$theid=$_REQUEST['id'];
+$theid=preg_replace('/[^0-9]/','',kratos_request_text('id','get')); // dynamic IDs are numeric
 ?>
 <div id="wrapper"  class="theme" style="background:url(<?php echo kratos_option('bibo_background')?>) no-repeat top center; padding-top:50px;background-color: white;background-attachment:fixed;background-size:100%;">
     <div class="wow tada">

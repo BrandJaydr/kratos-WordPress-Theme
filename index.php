@@ -1,5 +1,5 @@
 <?php get_header(); ?>
-<?php if($_COOKIE['goto_bibo']==1){
+<?php if(kratos_is_bibo()){
     include dirname(__FILE__)."/pages/bilibililive/BilibiliLive.php";
     $bilibilUid=kratos_option('bilibili_uid');
     $bilibililive=new BilibiliLive($bilibilUid);

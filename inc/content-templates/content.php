@@ -1,4 +1,4 @@
-<?php if($_COOKIE['goto_bibo']==1){?>
+<?php if(kratos_is_bibo()){?>
     <div id="primary" class="list wow bounceInUp">
         <article class="post">
             <div class="entry-header pull-left">
@@ -62,7 +62,7 @@
             <span class="pull-left">
             <a href="<?php the_permalink() ?>"><i class="fa fa-eye"></i> <?php echo kratos_get_post_views().' views' ?></a>
             <a href="javascript:;" data-action="love" data-id="<?php the_ID(); ?>" class="Love<?php if(isset($_COOKIE['love_'.$post->ID])) echo ' done';?>"><i class="fa fa-thumbs-o-up"></i> <?php if(get_post_meta($post->ID,'love',true)) echo get_post_meta($post->ID,'love',true); else echo '0';echo ' likes'; ?></a>
-            <a href="<?php site_url() ?>/?author=<?php the_author_ID() ?>"><i class="fa fa-user"></i> <?php the_author(); ?></a>
+            <a href="<?php echo esc_url(get_author_posts_url(get_the_author_meta('ID'))); ?>"><i class="fa fa-user"></i> <?php the_author(); ?></a>
             </span>
         </div>
     </header>
@@ -96,7 +96,7 @@
         <span class="visible-lg visible-md visible-sm pull-left">
             <a href="<?php the_permalink() ?>"><i class="fa fa-eye"></i> <?php echo kratos_get_post_views().' views'; ?></a>
             <a href="javascript:;" data-action="love" data-id="<?php the_ID(); ?>" class="Love<?php if(isset($_COOKIE['love_'.$post->ID])) echo ' done';?>"><i class="fa fa-thumbs-o-up"></i> <?php if(get_post_meta($post->ID,'love',true)) echo get_post_meta($post->ID,'love',true); else echo '0';echo ' likes' ?></a>
-            <a href="<?php site_url() ?>/?author=<?php the_author_ID() ?>"><i class="fa fa-user"></i> <?php the_author(); ?></a>
+            <a href="<?php echo esc_url(get_author_posts_url(get_the_author_meta('ID'))); ?>"><i class="fa fa-user"></i> <?php the_author(); ?></a>
         </span>
         <span class="pull-right">
             <a class="read-more" href="<?php the_permalink() ?>" title="<?php echo 'Read More' ?>"><?php echo 'Read More' ?> <i class="fa fa-chevron-circle-right"></i></a>

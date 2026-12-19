@@ -22,18 +22,18 @@ function danger($atts,$content=null,$code=""){
 }
 add_shortcode('danger','danger');
 function wymusic($atts,$content=null,$code=""){
-    extract(shortcode_atts(array("autoplay"=>'0'),$atts));
-    $return = '<iframe style="width:100%" frameborder="no" border="0" marginwidth="0" marginheight="0" height="86" src="https://music.163.com/outchain/player?type=2&id=';
-    $return .= $content;
-    $return .= '&auto='.$autoplay.'&height=66"></iframe>';
+    $atts = shortcode_atts(array("autoplay"=>'0'),$atts,'music');
+    $id = preg_replace('/[^0-9]/','',(string)$content);
+    $src = add_query_arg(array('type'=>2,'id'=>$id,'auto'=>$atts['autoplay']?1:0,'height'=>66),'https://music.163.com/outchain/player');
+    $return = '<iframe style="width:100%" frameborder="no" border="0" marginwidth="0" marginheight="0" height="86" loading="lazy" src="'.esc_url($src).'"></iframe>';
     return $return;
 }
 add_shortcode('music','wymusic');
 
 function ypbtn($atts,$content=null,$code=""){
     $return = '<a class="downbtn downcloud" href="';
-    $return .= $content;
-    $return .= '" target="_blank"><i class="fa fa-cloud-download"></i>Cloud Download</a>';
+    $return .= esc_url(trim(wp_strip_all_tags((string)$content)));
+    $return .= '" target="_blank" rel="noopener"><i class="fa fa-cloud-download"></i>Cloud Download</a>';
     return $return;
 }
 add_shortcode('ypbtn','ypbtn');
@@ -48,13 +48,13 @@ add_shortcode('title','nrtitle');
 
 function striped($atts,$content=null,$code=""){
     $return = '<div class="progress progress-striped active"><div class="progress-bar" style="width: ';
-    $return .= $content;
+    $return .= min(100,max(0,(float)$content));
     $return .= '%;"></div></div>';
     return $return;
 }
 add_shortcode('striped','striped');
 function xcollapse($atts,$content=null,$code=""){
-    extract(shortcode_atts(array("title"=>'Title Content'),$atts));
+    $title = esc_html(shortcode_atts(array("title"=>'Title Content'),$atts)['title']);
     $return = '<div class="xControl"><div class="xHeading"><div class="xIcon"><i class="fa fa-plus"></i></div><h5>';
     $return .= $title;
     $return .= '</h5></div><div class="xContent"><div class="inner">';
@@ -66,31 +66,21 @@ add_shortcode('collapse','xcollapse');
 
 
 function hide($atts,$content=null,$code=""){
-    extract(shortcode_atts(array("reply_to_this"=>'true'),$atts));
-    global $current_user;
-    get_currentuserinfo();
-    if($current_user->ID) $email = $current_user->user_email;
-    if($reply_to_this=='true'){
-        if($email){
-            global $wpdb;
-            global $id;
-            $comments = $wpdb->get_results("SELECT * FROM $wpdb->comments WHERE comment_author_email = '".$email."' and comment_post_id='".$id."'and comment_approved = '1'");
-        }
-        if(!$comments) $content = '<div class="hide_notice">'.sprintf('Sorry, you must <a href="%s" rel="nofollow">Login</a> and comment on this post to read the hidden content',wp_login_url(get_permalink())).'</div>';
-    }else{
-        if($email){
-            global $wpdb;
-            global $id;
-            $comments = $wpdb->get_results("SELECT * FROM $wpdb->comments WHERE comment_author_email = '".$email."' and comment_approved = '1'");
-        }
-        if(!$comments) $content = '<div class="hide_notice">'.sprintf('Sorry, you must <a href="%s" rel="nofollow">Login</a> and comment on any post on this site to read the hidden content',wp_login_url(get_permalink())).'</div>';
+    $atts = shortcode_atts(array("reply_to_this"=>'true'),$atts,'hide');
+    $user = wp_get_current_user();
+    $has_commented = false;
+    if($user->exists()){
+        $query = array('author_email'=>$user->user_email,'status'=>'approve','count'=>true);
+        if('true'===$atts['reply_to_this']) $query['post_id'] = get_the_ID();
+        $has_commented = get_comments($query) > 0;
     }
-    if($comments) $content = '<div class="unhide"><div class="info">The following is hidden content:</div>'.$content.'</div>';
-    return $content;
+    if($has_commented) return '<div class="unhide"><div class="info">The following is hidden content:</div>'.do_shortcode($content).'</div>';
+    $where = 'true'===$atts['reply_to_this']?'this post':'any post on this site';
+    return '<div class="hide_notice">'.sprintf('Sorry, you must <a href="%1$s" rel="nofollow">Login</a> and comment on %2$s to read the hidden content',esc_url(wp_login_url(get_permalink())),$where).'</div>';
 }
 add_shortcode('hide','hide');
 function successbox($atts,$content=null,$code=""){
-    extract(shortcode_atts(array("title"=>'Title Content'),$atts));
+    $title = esc_html(shortcode_atts(array("title"=>'Title Content'),$atts)['title']);
     $return = '<div class="panel panel-success"><div class="panel-heading"><h3 class="panel-title">';
     $return .= $title;
     $return .= '</h3></div><div class="panel-body">';
@@ -100,7 +90,7 @@ function successbox($atts,$content=null,$code=""){
 }
 add_shortcode('successbox','successbox');
 function infobox($atts,$content=null,$code=""){
-    extract(shortcode_atts(array("title"=>'Title Content'),$atts));
+    $title = esc_html(shortcode_atts(array("title"=>'Title Content'),$atts)['title']);
     $return = '<div class="panel panel-info"><div class="panel-heading"><h3 class="panel-title">';
     $return .= $title;
     $return .= '</h3></div><div class="panel-body">';
@@ -111,9 +101,10 @@ function infobox($atts,$content=null,$code=""){
 add_shortcode('infobox','infobox');
 
 function highlight($atts,$content=null,$code=""){
-    extract(shortcode_atts(array("lanaguage"=>'language'),$atts));
+    $atts = shortcode_atts(array("lanaguage"=>'language',"language"=>''),$atts,'highlight');
+    $lang = $atts['language']?$atts['language']:$atts['lanaguage'];
     $return = '<pre class="line-numbers"><code class="language-';
-    $return .= $lanaguage;
+    $return .= esc_attr(sanitize_html_class($lang));
     $return .= '">';
     //Processpre-formattedContent
     $replace=array('<pre>','</pre>','<code>','</code>');
@@ -145,7 +136,7 @@ add_shortcode('block','block');
 
 
 function dangerbox($atts,$content=null,$code=""){
-    extract(shortcode_atts(array("title"=>'Title Content'),$atts));
+    $title = esc_html(shortcode_atts(array("title"=>'Title Content'),$atts)['title']);
     $return = '<div class="panel panel-danger"><div class="panel-heading"><h3 class="panel-title">';
     $return .= $title;
     $return .= '</h3></div><div class="panel-body">';
@@ -156,11 +147,11 @@ function dangerbox($atts,$content=null,$code=""){
 add_shortcode('dangerbox','dangerbox');
 
 function wxmusic($atts,$content=null,$code=""){
-    extract(shortcode_atts(array("url"=>'address'),$atts));
-    extract(shortcode_atts(array("author"=>'author'),$atts));
-    extract(shortcode_atts(array("title"=>'title'),$atts));
+    $atts = shortcode_atts(array("url"=>'',"author"=>'author',"title"=>'title'),$atts,'wxmusic');
+    $title = esc_html($atts['title']);
+    $author = esc_html($atts['author']);
     $return = '<p class="weixinAudio"><audio src="';
-    $return .=$url;
+    $return .=esc_url($atts['url']);
     $return .='" id="media" width="1" height="1" preload=""></audio><span id="audio_area" class="db audio_area"><span class="audio_wrp db"><span class="audio_play_area"><i class="icon_audio_default"></i><i class="icon_audio_playing"></i></span><span id="audio_length" class="audio_length tips_global">3:07</span><span class="db audio_info_area"><strong class="db audio_title">';
     $return .=$title;
     $return .='</strong><span class="audio_source tips_global">';
@@ -173,14 +164,13 @@ add_shortcode('wxmusic','wxmusic');
 
 
 function bilibili($atts,$content=null,$code=""){
-    extract(shortcode_atts(array("cid"=>'0'),$atts));
-    extract(shortcode_atts(array("page"=>'1'),$atts));
-    $return = '<div class="video-container"><iframe src="//player.bilibili.com/player.html?aid=';
-    $return .= $content;
-    $return .= '&cid=';
-    $return .= $cid;
-    $return .= '&page=';
-    $return .= $page;
+    $atts = shortcode_atts(array("cid"=>'0',"page"=>'1'),$atts,'bilibili');
+    $video = trim(wp_strip_all_tags((string)$content));
+    $args = array('cid'=>absint($atts['cid']),'page'=>max(1,absint($atts['page'])));
+    // Accept legacy numeric AV ids and modern BV ids.
+    if(preg_match('/^BV[0-9A-Za-z]{10}$/',$video)) $args['bvid']=$video; else $args['aid']=absint($video);
+    $return = '<div class="video-container"><iframe loading="lazy" src="';
+    $return .= esc_url(add_query_arg($args,'https://player.bilibili.com/player.html'));
     $return .= '" allowtransparency="true" width="100%" height="498" scrolling="no" frameborder="0" ></iframe></div>';
     return $return;
 }
@@ -258,11 +248,12 @@ add_filter("mce_buttons_2","add_more_buttons");
 //Display Emojis
 function fa_get_wpsmiliestrans(){
     global $wpsmiliestrans;
-    $wpsmilies = array_unique($wpsmiliestrans);
-    if(kratos_option('owo_out')) $owodir = bloginfo('template_url'); else $owodir = get_bloginfo('template_directory');
+    $output = '';
+    $wpsmilies = is_array($wpsmiliestrans)?array_unique($wpsmiliestrans):array();
+    $owodir = get_template_directory_uri();
     foreach($wpsmilies as $alt => $src_path){
-        $src_path=$owodir.'/static/images/smilies/'.$src_path;
-        $output .= '<a class="add-smily" data-smilies="<img src=\''. $src_path.'\'>"><img src="'.$src_path.'"></a>';
+        $src_path = esc_url($owodir.'/static/images/smilies/'.$src_path);
+        $output .= '<a class="add-smily" data-smilies="'.esc_attr('<img src="'.$src_path.'">').'"><img src="'.$src_path.'" alt="'.esc_attr($alt).'"></a>';
     }
     return $output;
 }

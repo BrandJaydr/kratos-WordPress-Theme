@@ -24,7 +24,7 @@
                         }?>
 
                     </p>
-                    <p> © <?php echo date('Y'); ?> <a href="<?php echo get_option('home'); ?>"><?php bloginfo('name'); ?></a>. All Rights Reserved.<br>Site has been running cute(✪ω✪) for <span id="span_dt_dt">Loading...</span><br>Theme <a href="https://xiaoyou66.com/%e6%9c%ac%e7%ab%99%e4%b8%bb%e9%a2%98%e6%ad%a3%e5%bc%8f%e5%bc%80%e6%ba%90%ef%bc%81/" target="_blank" rel="nofollow">Kratos</a> Made by <a href="https://www.fczbl.vip" target="_blank" rel="nofollow">moedog</a> Modified by <a href="https://xiaoyou66.com" target="_blank" rel="nofollow">XiaoYou</a><?php if(kratos_option('sitemap')) echo ' <br><a href="'.get_option('home').'/sitemap.html" target="_blank">Sitemap</a>'; ?>
+                    <p> © <?php echo date('Y'); ?> <a href="<?php echo get_option('home'); ?>"><?php bloginfo('name'); ?></a>. All Rights Reserved.<br>Site has been running cute(✪ω✪) for <span id="span_dt_dt">Loading...</span><br>Theme <a href="https://xiaoyou66.com/%e6%9c%ac%e7%ab%99%e4%b8%bb%e9%a2%98%e6%ad%a3%e5%bc%8f%e5%bc%80%e6%ba%90%ef%bc%81/" target="_blank" rel="nofollow">Kratos</a> Made by <a href="https://www.fczbl.vip" target="_blank" rel="nofollow">moedog</a> Modified by <a href="https://xiaoyou66.com" target="_blank" rel="nofollow">XiaoYou</a><?php if(kratos_option('sitemap')) echo ' <br><a href="'.esc_url(kratos_sitemap_url()).'" target="_blank">Sitemap</a>'; ?>
                         <?php if(kratos_option('icp_num')) echo '<br><a href="http://www.miitbeian.gov.cn/" rel="external nofollow" target="_blank">'.kratos_option('icp_num').'</a>';
                         if(kratos_option('gov_num')) echo '<br><a href="'.kratos_option('gov_link').'" rel="external nofollow" target="_blank"><i class="govimg"></i>'.kratos_option('gov_num').'</a>'; ?>
                         <br><!--  Webmaster Statistics-->
@@ -39,7 +39,7 @@
             <?php if(kratos_option('bibo_open')) {?>
                 <?php if(kratos_option('bibo_pagelink')){?>
                     <div class="bilbili-box">
-                        <?php if($_COOKIE['goto_bibo']==1){?>
+                        <?php if(kratos_is_bibo()){?>
                             <a href="<?php echo site_url();?>?style=krato"> <span class="fa fa-exchange"  title="Switch Style"></span></a>
                         <?php }else{?>
                             <a href="<?php echo site_url();?>?style=bibo"> <span class="fa fa-exchange"  title="Switch Style"></span></a>

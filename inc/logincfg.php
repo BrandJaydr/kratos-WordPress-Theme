@@ -1,15 +1,17 @@
 <?php
 //Custom login
 function custom_login(){
-    echo '<link rel="stylesheet" id="wp-admin-css" href="'.get_bloginfo('template_directory').'/static/css/customlogin.min.css" type="text/css" />';
-    echo '<style>body{background:#92C1D1 url('.kratos_option('login_bak').') fixed center top no-repeat!important;background-size:cover!important}.login h1 a{background-image:url('.kratos_option('login_logo').')!important}</style>';
+    echo '<link rel="stylesheet" id="kratos-login-css" href="'.esc_url(get_template_directory_uri().'/static/css/customlogin.min.css').'" type="text/css" />';
+    echo '<style>body{background:#92C1D1 url("'.esc_url(kratos_option('login_bak')).'") fixed center top no-repeat!important;background-size:cover!important}.login h1 a{background-image:url("'.esc_url(kratos_option('login_logo')).'")!important}</style>';
 }
 add_action('login_head','custom_login');
 //Register domain limit
 add_action('register_post','validdomain',10,3);
 function validdomain($login,$email,$errors){
-    $validDomains = explode("\r\n",kratos_option('dwhite'));
-    $invalidDomains = explode("\r\n",kratos_option('dblack'));
+    $validDomains = array_filter(array_map('trim',preg_split('/\r\n|\r|\n/',(string)kratos_option('dwhite'))));
+    $invalidDomains = array_filter(array_map('trim',preg_split('/\r\n|\r|\n/',(string)kratos_option('dblack'))));
+    // An empty allow-list means "no restriction" rather than "reject everyone".
+    if(kratos_option('dmode')!='black'&&empty($validDomains)) return;
     if(kratos_option('dmode')=='black'){
         $isValidEmailDomain = true;
         foreach($invalidDomains as $badDomain){
@@ -35,7 +37,7 @@ function validdomain($login,$email,$errors){
           }
         }
     }
-    if($isValidEmailDomain===false) $errors->add('domain_error','<strong>Error</strong>: '.kratos_option('derror'));
+    if($isValidEmailDomain===false) $errors->add('domain_error','<strong>Error</strong>: '.esc_html(kratos_option('derror')));
 }
 //Pwd register
 add_action('register_form','kratos_show_extra_register_fields');
@@ -58,27 +60,36 @@ function kratos_show_extra_register_fields(){ ?>
             <input id="repeat_password" class="input" type="password" name="repeat_password" value="" size="25" />
         </label>
     </p><?php }
-    $num1=rand(10,89);$num2=rand(0,9); ?>
+    $num1=wp_rand(10,89);$num2=wp_rand(0,9);
+    $expires=time()+30*MINUTE_IN_SECONDS; ?>
     <p>
         <label for="are_you_human">Human Verification <?php echo $num1.' + '.$num2.' = ?'; ?><br/>
             <input id="are_you_human" class="input" autocomplete="off" type="text" name="are_you_human" value="" size="25" />
-            <input type="hidden" name="num1" value="<?php echo $num1; ?>">
-            <input type="hidden" name="num2" value="<?php echo $num2; ?>">
+            <input type="hidden" name="kratos_human_exp" value="<?php echo (int)$expires; ?>">
+            <input type="hidden" name="kratos_human_sig" value="<?php echo esc_attr(wp_hash(($num1+$num2).'|'.$expires,'nonce')); ?>">
         </label>
     </p><?php
 }
 function kratos_check_extra_register_fields($login,$email,$errors){
-    if($_POST['nickname']=='') $errors->add('no_nickname',"<strong>Error</strong>: Nickname field cannot be empty. ");
-    if($_POST['password']!==$_POST['repeat_password']&&kratos_option('mail_reg')) $errors->add('passwords_not_matched',"<strong>Error</strong>: The two entered Password inconsistent. ");
-    if(strlen($_POST['password'])<8&&kratos_option('mail_reg')) $errors->add('password_too_short',"<strong>Error</strong>: Password length must be greater than 8 characters. ");
-    if($_POST['are_you_human']!=$_POST['num1']+$_POST['num2']) $errors->add('not_human',"<strong>Error</strong>: Verification code error, please try again.");
+    $password = isset($_POST['password'])?(string)wp_unslash($_POST['password']):''; // phpcs:ignore -- passwords must not be sanitized
+    $repeat = isset($_POST['repeat_password'])?(string)wp_unslash($_POST['repeat_password']):''; // phpcs:ignore
+    if(kratos_request_text('nickname','post')=='') $errors->add('no_nickname',"<strong>Error</strong>: Nickname field cannot be empty. ");
+    if($password!==$repeat&&kratos_option('mail_reg')) $errors->add('passwords_not_matched',"<strong>Error</strong>: The two entered Password inconsistent. ");
+    if(strlen($password)<8&&kratos_option('mail_reg')) $errors->add('password_too_short',"<strong>Error</strong>: Password length must be greater than 8 characters. ");
+    $answer = kratos_request_text('are_you_human','post');
+    $expires = (int)kratos_request_text('kratos_human_exp','post');
+    $sig = kratos_request_text('kratos_human_sig','post');
+    if($expires<time()||!hash_equals(wp_hash(((int)$answer).'|'.$expires,'nonce'),$sig)) $errors->add('not_human',"<strong>Error</strong>: Verification code error, please try again.");
 }
 function kratos_register_extra_fields($user_id){
+    // user_register also fires for users created by admins, imports and plugins;
+    // only act on the theme's own registration form.
+    if(!isset($_POST['kratos_human_sig'])) return; // phpcs:ignore WordPress.Security.NonceVerification
     $userdata = array();
     $userdata['ID'] = $user_id;
-    if(kratos_option('mail_reg')) $userdata['user_pass'] = $_POST['password'];
-    $userdata['nickname'] = sanitize_text_field($_POST['nickname']);
-    $userdata['display_name'] = sanitize_text_field($_POST['nickname']);
+    if(kratos_option('mail_reg')&&isset($_POST['password'])) $userdata['user_pass'] = (string)wp_unslash($_POST['password']); // phpcs:ignore
+    $userdata['nickname'] = kratos_request_text('nickname','post');
+    $userdata['display_name'] = $userdata['nickname'];
     $new_user_id = wp_update_user($userdata);
 }
 //Login limit
@@ -100,19 +111,17 @@ $limit_login_my_error_shown = false;
 $limit_login_just_lockedout = false;
 $limit_login_nonempty_credentials = false;
 function limit_login_get_address(){
-    if(!empty($_SERVER["HTTP_CLIENT_IP"])){
-        $cip = $_SERVER["HTTP_CLIENT_IP"];
-    }elseif(!empty($_SERVER["HTTP_X_FORWARDED_FOR"])){
-        $cip = $_SERVER["HTTP_X_FORWARDED_FOR"];
-    }elseif(!empty($_SERVER["REMOTE_ADDR"])){
-        $cip = $_SERVER["REMOTE_ADDR"];
-    }else{
-        $cip = '';
-    }
-    preg_match("/[\d\.]{7,15}/",$cip,$cips);
-    $cip = isset($cips[0])?$cips[0]:'unknown';
-    unset($cips);
-    return $cip;
+    // REMOTE_ADDR only: X-Forwarded-For/Client-IP are client-controlled, so the old
+    // code let an attacker dodge lockouts by sending a different header each time.
+    // (It also collapsed every IPv6 visitor into one shared "unknown" bucket.)
+    return kratos_client_ip();
+}
+//Numeric login-limit settings with safe minimums (empty settings used to cause a
+//division-by-zero fatal error on PHP 8).
+function kratos_login_limit_opt($name){
+    $defaults = array('allowed_retries'=>4,'lockout_duration'=>1200,'allowed_lockouts'=>4,'long_duration'=>86400,'valid_duration'=>43200,'notify_email_after'=>4);
+    $value = (int)kratos_option($name,$defaults[$name]);
+    return $value>0?$value:$defaults[$name];
 }
 function is_limit_login_ok(){
     $ip = limit_login_get_address();
@@ -184,20 +193,20 @@ function limit_login_failed($username) {
     }else{
         $retries[$ip]=1;
     }
-    $valid[$ip] = time()+kratos_option('valid_duration');
-    if($retries[$ip]%kratos_option('allowed_retries')!=0){
+    $valid[$ip] = time()+kratos_login_limit_opt('valid_duration');
+    if($retries[$ip]%kratos_login_limit_opt('allowed_retries')!=0){
         limit_login_cleanup($retries,null,$valid);
         return;
     }
-    $retries_long = kratos_option('allowed_retries')*kratos_option('allowed_lockouts');
+    $retries_long = kratos_login_limit_opt('allowed_retries')*kratos_login_limit_opt('allowed_lockouts');
     global $limit_login_just_lockedout;
     $limit_login_just_lockedout = true;
     if($retries[$ip]>=$retries_long){
-        $lockouts[$ip] = time()+kratos_option('long_duration');
+        $lockouts[$ip] = time()+kratos_login_limit_opt('long_duration');
         unset($retries[$ip]);
         unset($valid[$ip]);
     }else{
-        $lockouts[$ip] = time()+kratos_option('lockout_duration');
+        $lockouts[$ip] = time()+kratos_login_limit_opt('lockout_duration');
     }
     limit_login_cleanup($retries,$lockouts,$valid);
     limit_login_notify_email($username);
@@ -240,16 +249,16 @@ function limit_login_notify_email($user){
     $ip = limit_login_get_address();
     $retries = get_option('limit_login_retries');
     if(!is_array($retries)) $retries = array();
-    if(isset($retries[$ip])&&(($retries[$ip]/kratos_option('allowed_retries'))%kratos_option('notify_email_after'))!=0) return;
+    if(isset($retries[$ip])&&(($retries[$ip]/kratos_login_limit_opt('allowed_retries'))%kratos_login_limit_opt('notify_email_after'))!=0) return;
     if(!isset($retries[$ip])){
-        $count = kratos_option('allowed_retries')*kratos_option('allowed_lockouts');
-        $lockouts = kratos_option('allowed_lockouts');
-        $time = round(kratos_option('long_duration')/3600);
+        $count = kratos_login_limit_opt('allowed_retries')*kratos_login_limit_opt('allowed_lockouts');
+        $lockouts = kratos_login_limit_opt('allowed_lockouts');
+        $time = round(kratos_login_limit_opt('long_duration')/3600);
         $when = sprintf('%d hours',$time);
     }else{
         $count = $retries[$ip];
-        $lockouts = floor($count/kratos_option('allowed_retries'));
-        $time = round(kratos_option('lockout_duration')/60);
+        $lockouts = floor($count/kratos_login_limit_opt('allowed_retries'));
+        $time = round(kratos_login_limit_opt('lockout_duration')/60);
         $when = sprintf('%d minutes',$time);
     }
     $blogname = htmlspecialchars_decode(get_option('blogname'),ENT_QUOTES);
@@ -287,8 +296,8 @@ function limit_login_retries_remaining_msg(){
     $valid = get_option('limit_login_retries_valid');
     if(!is_array($retries)||!is_array($valid)) return '';
     if(!isset($retries[$ip])||!isset($valid[$ip])||time()>$valid[$ip]) return '';
-    if(($retries[$ip]%kratos_option('allowed_retries'))==0) return '';
-    $remaining = max((kratos_option('allowed_retries')-($retries[$ip]%kratos_option('allowed_retries'))),0);
+    if(($retries[$ip]%kratos_login_limit_opt('allowed_retries'))==0) return '';
+    $remaining = max((kratos_login_limit_opt('allowed_retries')-($retries[$ip]%kratos_login_limit_opt('allowed_retries'))),0);
     return sprintf('<strong>Error</strong>: Account or Password incorrect, You still have <strong>%d</strong> attempts left. ',$remaining);
 }
 function limit_login_get_message(){
@@ -296,8 +305,8 @@ function limit_login_get_message(){
     return limit_login_retries_remaining_msg();
 }
 function should_limit_login_show_msg(){
-    if(isset($_GET['key'])) return false;
-    $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
+    if(isset($_GET['key'])) return false; // phpcs:ignore WordPress.Security.NonceVerification
+    $action = kratos_request_text('action');
     return ($action!='lostpassword'&&$action!='retrievepassword'&&$action!='resetpass'&&$action!='rp'&&$action!='register');
 }
 function limit_login_fixup_error_messages($content){

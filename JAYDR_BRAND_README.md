@@ -2,6 +2,43 @@
 
 This README tracks the changes, additions, improvements, and hardening done to this forked repository. It also serves as a record for version control, error logging, and vulnerability management.
 
+## Status Note (December 2026): What Is Actually on `master`
+
+The commit table below lists real commits, but many of them, including the security work, were made on branches that were **never merged into `master`**:
+
+- `10eb3f2` "Neutralize SQLi, CSRF..." is only on `red-ranger-security-audit-7906481264747093800`.
+- `492389d` "WordPress 7.0 and PHP 8.5 compatibility" is only on `wp7-php85-compatibility-modernization-july-2026-8930793970367505206`.
+
+As of `b1d3247` (master on 2026-07-16), the SQL injection in the `[hide]` shortcode, the unprotected admin forms in `inc/live2d/live2d.php`, and the raw `$_REQUEST` handling in `pages/page-link.php` were all still present, despite the "Neutralized" entries in the sections below. Read those entries as describing branch work, not the released theme.
+
+That state is archived on the branch `archive/v2.3-legacy`.
+
+### 3.0.0-dev: Stage 1 Security and Platform Restoration
+
+These changes were verified on a local WordPress 7.2 / PHP 8.3 site.
+
+- **SQL injection:** `[hide]` now uses `get_comments()`. The popular-post widgets use `WP_Query`. No string-built SQL remains in the theme.
+- **CSRF and access control:**
+  - The Theme Tools page (Settings → Theme Tools) checks a nonce and `manage_options` on every action.
+  - The Live2D JS editor also requires `edit_themes` and `unfiltered_html`.
+  - The avatar picker, "add image from URL", and avatar upload check capabilities.
+  - Likes use a nonce, reject unpublished posts and count once per visitor.
+- **Friend-link form:**
+  - Posts to `admin-post.php` with a nonce, a honeypot and a rate limit of 3 per hour per IP.
+  - Applications are stored as structured data. They are approved with `wp_insert_link()`.
+- **Remote code and file risks removed:**
+  - The installer that wrote a Live2D API into the web root is gone.
+  - The raw curl/unzip helpers are gone. Image packs are extracted with only image files allowed.
+  - The hard-coded SMTP credentials are gone. SMTP is used only when a host is configured.
+- **XSS:** output escaping is added in widgets, the user list, shortcodes, comment links, the Bilibili data, and mail templates.
+- **Login:** the human check is now HMAC-signed instead of a guessable value.
+  - IP detection trusts `REMOTE_ADDR` only, so the limit can't be bypassed by spoofing `X-Forwarded-For`.
+  - Zero settings no longer cause a division by zero.
+- **WordPress features restored:**
+  - REST API, embeds, feed links, canonical URLs, revisions, the admin bar, core widgets, core jQuery, password-change mails, and the core sitemap (`/wp-sitemap.xml`; `/sitemap.xml` redirects there).
+  - The theme no longer writes sitemap files into the site root.
+- **PHP 8:** every warning reported on a fresh install is fixed.
+
 ## Version and Commit History
 
 | Commit Hash | Date | Author | Description |

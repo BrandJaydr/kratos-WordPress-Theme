@@ -1,36 +1,5 @@
 <?php
-/* B-Blog Processing Function */
-/* Check if a redirect to B-Blog is needed */
-if(kratos_option('bibo_pagelink')) {
-    if ($_REQUEST["style"] == 'krato') {
-        setcookie('goto_bibo', 0);
-        header("location:" . site_url());
-        exit();
-    }
-    /* Redirect */
-    if (is_home() || is_front_page()) {
-        if (kratos_option('bibo_gotobibo') && kratos_option('bibo_pagelink')) {
-            header("location:" . kratos_option('bibo_pagelink'));
-            exit;
-        }
-        /* If cookie exists, redirect directly */
-        if ($_COOKIE['goto_bibo'] == 1) {
-            header("location:" . kratos_option('bibo_pagelink'));
-            exit;
-        }
-    }
-    /* GET request for switching blog styles */
-    if ($_REQUEST["style"] == 'bibo') {
-        header("location:" . kratos_option('bibo_pagelink'));
-        setcookie('goto_bibo', 1);
-        exit;
-    }
-}
-else
-{
-    setcookie('goto_bibo', 0);
-}
-if($_COOKIE['goto_bibo']==1){
+if(kratos_is_bibo()){
 ?>
 <!DOCTYPE html>
 <html>
@@ -47,7 +16,7 @@ if($_COOKIE['goto_bibo']==1){
     <meta property="og:site_name" content="<?php bloginfo('name'); ?>">
     <meta property="og:type" content="website">
     <meta property="og:description" content="<?php kratos_description(); ?>">
-    <meta property="og:url" content="<?php if(!is_home()) echo get_permalink(); else echo get_bloginfo('home'); ?>">
+    <meta property="og:url" content="<?php if(!is_home()) echo get_permalink(); else echo home_url('/'); ?>">
     <meta name="twitter:title" content="<?php echo is_singular() ? get_the_title() : wp_get_document_title(); ?>">
     <meta name="twitter:description" content="<?php kratos_description(); ?>">
     <meta name="twitter:card" content="summary">
@@ -128,7 +97,7 @@ if($_COOKIE['goto_bibo']==1){
     <meta property="og:site_name" content="<?php bloginfo('name'); ?>">
     <meta property="og:type" content="website">
     <meta property="og:description" content="<?php kratos_description(); ?>">
-    <meta property="og:url" content="<?php if(!is_home()) echo get_permalink(); else echo get_bloginfo('home'); ?>">
+    <meta property="og:url" content="<?php if(!is_home()) echo get_permalink(); else echo home_url('/'); ?>">
     <meta name="twitter:title" content="<?php echo is_singular() ? get_the_title() : wp_get_document_title(); ?>">
     <meta name="twitter:description" content="<?php kratos_description(); ?>">
     <meta name="twitter:card" content="summary">
